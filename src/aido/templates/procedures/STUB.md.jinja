@@ -1,0 +1,48 @@
+---
+title: {{ title | default("[Procedure Title]") }}
+category: procedure
+tags: [procedure]
+status: stub
+source: "{{ source | default("aido-stub") }}"
+template_version: "procedure-1.0.0"
+---
+
+# {{ title | default("[Procedure Title]") }}
+
+**Status:** stub
+
+**Created:** {{ date | default("YYYY-MM-DD") }}
+
+<!-- doc:region name="overview" kind="replaceable" -->
+
+## Overview
+
+[What this procedure does + when to use it.]
+
+<!-- /doc:region name="overview" -->
+
+<!-- doc:region name="steps" kind="replaceable" -->
+
+## Steps
+
+1. [First step]
+2. [Second step]
+
+<!-- /doc:region name="steps" -->
+
+<!-- doc:region name="rationale" kind="replaceable" -->
+
+## Rationale
+
+[Why these steps in this order.]
+
+<!-- /doc:region name="rationale" -->
+
+<!-- doc:region name="revision_log" kind="append_only" -->
+
+## Revision Log
+
+| Date | Change | Notes |
+|------|--------|-------|
+
+<!-- /doc:region name="revision_log" -->

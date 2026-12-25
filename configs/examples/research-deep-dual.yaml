@@ -1,0 +1,114 @@
+# research-deep-dual.yaml — Deep dual-mode research for architecture decisions.
+#
+# When to use:
+#   - Architecture decisions, library evaluations, foundational surveys
+#   - Tasks where a wrong call is expensive to reverse
+#   - When you want Gemini Deep Research + Claude analysis cross-validating each other
+#
+# Usage:
+#   aido research "topic" --config configs/examples/research-deep-dual.yaml
+#
+# Expected runtime: ~30–50 minutes
+# Token cost: high (Opus synthesis + multiple rounds)
+
+max_loops: 2          # Up to 2 research loops — gap analysis drives early stop via SPRT
+mode: dual            # Claude + Gemini in parallel
+
+claude_researcher:
+  search_prompt_model: [opus, sonnet]
+  initial_queries: 3                    # 3 queries instead of normal 2 — broader coverage
+  search_model:
+    - gemini-3-flash-high               # Use high-quality search model for deep runs
+    - gemini-3-flash-medium
+  search_sources_per_round: 12          # More sources per round than normal (8)
+  max_search_iterations: 5
+  analysis_model: [opus, sonnet]        # Opus for analysis
+  compile_model: [opus, sonnet]
+
+gemini_researcher:
+  model:
+    - deep-research                     # Deep Research is the primary Gemini mode
+    - pro
+    - flash
+    - api:gemini-3.1-pro-high
+  internal_search_queries: 5
+  internal_gap_queries: 3
+  target_sources: 15
+  max_external_iterations: 2
+
+synthesis:
+  model: [opus, sonnet]
+  input_cap: 80000                      # Higher cap for deep runs — more context preserved
+  summarize_model: [sonnet, haiku]
+  summarize_history_model: [sonnet]
+  convergence_threshold: 0.03           # Stricter convergence — require more agreement before stopping
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 40000
+
+context:
+  primary: 8000
+  secondary: 6000
+  history: 4000
+  max_history: 12000
+
+prompt_style:
+  craft_prompt: dual                    # Dual-strategist prompt crafting
+  detail_level: comprehensive
+  source_format: structured
+  search_breadth: broad
+  citation_mode: strict                 # All claims must have direct citations
+  synthesis_anchor: |
+    ## REPORT STYLE (hard anchor — do not override)
+    Write for a technical reader who has NOT read the source papers. For every key finding:
+    - Explain the concept or technique before citing evidence
+    - Include WHY it matters for practical implementation
+    - Connect findings — show how they relate, conflict, or build on each other
+    - Highlight disagreements between sources explicitly
+    Do NOT write a pure literature review. Write a practical technical guide backed by evidence.
+
+timeouts:
+  claude_call_s: 180
+  gemini_call_s: 240
+  compile_call_s: 900
+  synthesis_call_s: 900
+  total_run_s: 5400                     # 90 min safety net
+  gap_analysis_min_remaining_s: 480    # 8 min to wrap up
+
+claude_thinking:
+  craft_prompt: medium
+  search_prompt: low
+  researcher: high                      # Full thinking for deep analysis
+  synthesis: high
+  gap_analysis: high
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 2
+  claude_search_prompt: 2
+  claude_analysis: 2
+  claude_compile: 2
+  claude_synthesis: 2
+  researcher: 3
+  synthesis: 2
+
+claude_researcher_enabled: true
+scratchpad_model: [sonnet]
+adversarial_critic_model: [opus]        # Opus critic for deep runs
+
+sprt:
+  enabled: true
+  min_rounds: 2                         # Always do at least 2 rounds
+  min_new_findings: 3
+  consecutive_rounds: 2
+
+extensions:
+  scratchpad: true
+  adversarial_critic: true              # Enable adversarial critic for deep runs
+  sprt: true
+  iew_voting: true
+
+mid_run_quota:
+  enabled: true
+  proximity_buffer_pct: 5.0            # More conservative — stop earlier on quota pressure
+  dedup_window_s: 30.0
+  nats_timeout_s: 35

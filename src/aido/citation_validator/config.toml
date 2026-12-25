@@ -1,0 +1,36 @@
+# Citation validator configuration.
+# All options default to enabled. Set to false to disable a source or feature.
+# This file is read automatically from the same directory as the validator script.
+# Override per-run with --config /path/to/config.toml.
+# Global override: ~/.aido/citation-config.toml
+
+[pipeline]
+# Git commit + push the run's citation-validation/validation-report_{slug}.md every N docs (0 = disabled).
+checkpoint_every = 10
+
+[dead_links]
+# Run lychee dead-link check on all URLs in the doc.
+# The run fails if lychee is missing or cannot finish.
+lychee = true
+
+[existence]
+# Sources checked in order to confirm a paper exists and verify title/authors.
+semantic_scholar = true   # primary (S2 ARXIV:/DOI: prefix lookup)
+crossref = true           # parallel metadata cross-check (habanero)
+openalex = true           # tertiary fallback (pyalex)
+dblp = true               # quaternary fallback for CS papers (no key required)
+
+[body_text]
+# Sources used to find the claimed text in the paper body.
+# Tried in order until a match is found.
+s2_snippet = true         # S2 full-text snippet search (fastest, no download)
+unpaywall = true          # Unpaywall OA PDF discovery → pdfplumber (free, no key)
+core = true               # CORE OA PDF → pdfplumber (requires CORE_API_KEY env var)
+acl_pdf = true            # aclanthology.org/{id}.pdf → pdfplumber (ACL papers only)
+openreview_pdf = true     # openreview.net PDF → pdfplumber (OpenReview papers only)
+arxiv_html = true         # arxiv.org/html/{id} LaTeXML endpoint (arXiv papers only)
+arxiv_pdf = true          # arxiv lib + pdfplumber fallback (arXiv papers only)
+
+[nli]
+# NLI entailment via roberta-large-mnli (~500MB model, downloaded on first run).
+enabled = true

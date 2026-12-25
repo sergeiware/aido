@@ -1,0 +1,7 @@
+[[rules]]
+name = "example-client"
+pattern = '(?i)\bPLACEHOLDER_CLIENT_DO_NOT_SHIP\b'
+
+[[rules]]
+name = "example-internal-host"
+pattern = '(?i)\bPLACEHOLDER_HOST_DO_NOT_SHIP\b'

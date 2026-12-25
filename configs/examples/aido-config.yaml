@@ -1,0 +1,16 @@
+machine_profiles:
+  subscription: [workstation.example.test]
+  metered-api: [api-worker.example.test]
+machine_host_aliases:
+  previous-workstation.example.test: workstation.example.test
+doppler_project: null
+doppler_config: null
+citation_contact_email: null
+platform:
+  module: null
+  env_prefix: AIDO_PLATFORM
+  retention_entry_point_group: example_platform.retention_adapters.projection
+canonical_resource_source:
+  repository: /path/to/canonical-source
+  ref: refs/heads/main
+  expected_remote: https://canonical.example.invalid/example-org/project.git

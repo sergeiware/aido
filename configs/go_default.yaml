@@ -1,0 +1,90 @@
+# Go graph unified configuration — default profile (interactive mode).
+# Consolidates gates, models, timeouts, verification, retry, reflection,
+# phase triage, and watchdog into a single file.
+
+# --- Branch strategy ---
+# Target branch for commits/PRs. CLI --base-branch overrides this.
+# Convention: build/{goal} for integration branches, main for direct merge.
+base_branch: main
+
+# --- PR mode ---
+# "direct" = commit to base branch, push (default — graph review is the quality gate)
+# "pr" = create per-task branch + GitHub PR via `gh pr create`
+pr_mode: direct
+
+# --- Project context paths (relative to project root) ---
+context:
+  brief: docs/brief.md
+  architecture: docs/designs/architecture.md
+  roadmap: docs/roadmap/master-roadmap.md
+
+# --- Gate behavior ---
+gates:
+  plan:
+    enabled: true
+    skip_for: [simple]
+    skip_in: [ci, smoke, yolo]
+  uat:
+    enabled: true
+    skip_in: [ci, smoke, yolo]
+
+# Mode-specific overrides (applied on top of gate defaults)
+modes:
+  interactive:
+    description: "Full human-gated pipeline"
+  ci:
+    description: "CI mode — no human gates, full verification"
+  smoke:
+    description: "Smoke test — no gates, stub verification"
+  yolo:
+    description: "Fully autonomous — all gates auto-approved"
+    gates:
+      plan: { enabled: false }
+      uat: { enabled: false }
+
+# --- Model selection (per-phase fallback chains) ---
+models:
+  research: [opus, sonnet]
+  plan: [opus, sonnet]
+  implement: [opus, sonnet]
+  review: [sonnet, haiku]
+  triage: [haiku, sonnet]
+
+# --- Timeouts (seconds) ---
+timeouts:
+  research_s: 300
+  plan_s: 180
+  implement_s: 600
+  review_s: 180
+  total_s: 3600
+
+# --- Verification tiers ---
+verification:
+  inner_tools: true   # check + lint inside implement (language-detected)
+  outer_build: true   # full build as separate node
+  outer_tests: true   # full test suite as separate node
+
+# --- Implement-review retry loop ---
+retry:
+  max_implement_review_cycles: 3
+  implement_max_turns: 15  # Max Claude turns per implement attempt
+  rollback_strategy: git_checkpoint
+
+# --- Reflection caps ---
+reflection:
+  l3_max_per_run: 8
+  l4_max_per_run: 4
+  max_llm_reflections: 8
+
+# --- Phase-boundary triage ---
+phase_triage:
+  enabled: true
+  score_threshold: 4
+  skip_in: []
+
+# --- Watchdog timers (wall-clock seconds) ---
+watchdog:
+  interactive_s: 3600   # 60 min
+  ci_s: 1800            # 30 min
+  smoke_s: 600          # 10 min
+  yolo_s: 3600          # 60 min

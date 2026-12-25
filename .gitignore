@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Environment and local config
+.env
+.env.local
+.aido/
+
+# Node / editor build
+editor-ui/node_modules/
+editor-ui/dist/
+
+# OS / editors
+.DS_Store
+*.swp
+.vscode/
+.idea/

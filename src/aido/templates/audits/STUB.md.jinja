@@ -1,0 +1,57 @@
+---
+title: {{ title | default("[Audit Title]") }}
+category: audit
+tags: [audit]
+status: stub
+date: {{ date | default("YYYY-MM-DD") }}
+source: "{{ source | default("aido-stub") }}"
+template_version: "audit-1.0.0"
+{%- if task %}
+task: {{ task }}
+{%- endif %}
+{%- if jira %}
+jira: {{ jira }}
+{%- endif %}
+---
+
+# {{ title | default("[Audit Title]") }}
+
+**Status:** stub
+
+**Created:** {{ date | default("YYYY-MM-DD") }}
+
+<!-- doc:region name="scope" kind="replaceable" -->
+
+## Scope
+
+[What this audit is targeting — design doc, plan doc, shipped code, etc.]
+
+<!-- /doc:region name="scope" -->
+
+<!-- doc:region name="round_1_findings" kind="replaceable" -->
+
+## Round 1 — Main Audit
+
+<!-- ModeDependentKind: REPLACEABLE while round 1 is active; IMMUTABLE once
+     the round is committed (validator infers from doc body state). -->
+
+(none yet)
+
+<!-- /doc:region name="round_1_findings" -->
+
+<!-- doc:region name="audit_log" kind="append_only" -->
+
+## Audit Log
+
+| Date | Round | Notes |
+|------|-------|-------|
+
+<!-- /doc:region name="audit_log" -->
+
+<!-- doc:region name="appendix_reviewer_prompt" kind="immutable" -->
+
+## Appendix: Reviewer Prompt
+
+[Full reviewer prompt text — frozen at stub creation.]
+
+<!-- /doc:region name="appendix_reviewer_prompt" -->

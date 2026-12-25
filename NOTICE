@@ -1,0 +1,21 @@
+aido
+Copyright 2026 aido contributors
+
+The following packages are installed separately and retain their upstream
+license files. aido does not modify or bundle these Python distributions.
+
+- certifi and hypothesis: Mozilla Public License 2.0.
+- orjson: Mozilla Public License 2.0 and either Apache 2.0 or MIT.
+- psycopg, psycopg-binary, and psycopg-pool: GNU Lesser General Public License 3.0 only.
+- tld: available under Mozilla Public License 1.1, used here under that option.
+- tqdm: Mozilla Public License 2.0 and MIT.
+- NumPy wheels: see the upstream LICENSE.txt for notices covering the GCC
+  runtime exception and libquadmath where included.
+- Pillow wheels: see the upstream LICENSE for notices covering bundled liblzma.
+- OpenCV wheels: see the upstream LICENSE-3RD-PARTY.txt for notices covering
+  FFmpeg and Qt where included.
+- ONNX Runtime wheels: see the upstream ThirdPartyNotices.txt for notices
+  covering Eigen and the other bundled components.
+
+The bundled editor assets retain their upstream license notices in
+aido/editor/static/THIRD_PARTY_NOTICES.txt beside the installed assets.

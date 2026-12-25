@@ -1,0 +1,58 @@
+# Go graph gate configuration.
+# Controls which human gates fire based on run mode and task complexity.
+
+gates:
+  plan:
+    enabled: true
+    skip_for: [simple]              # simple tasks skip plan review even in interactive
+    skip_in: [ci, smoke, yolo]      # auto-approve in these modes
+  uat:
+    enabled: true
+    skip_for: []                    # always ask for UAT in interactive
+    skip_in: [ci, smoke, yolo]      # auto-approve in these modes
+
+# Mode-specific overrides (applied on top of gate defaults)
+modes:
+  interactive:
+    description: "Full human-gated pipeline"
+  ci:
+    description: "CI mode — no human gates, full verification"
+  smoke:
+    description: "Smoke test — no gates, stub verification"
+  yolo:
+    description: "Fully autonomous — all gates auto-approved"
+    gates:
+      plan: { enabled: false }
+      uat: { enabled: false }
+
+# Verification tiers
+verification:
+  inner_tools: true                 # check + lint inside implement (language-detected)
+  outer_build: true                 # full build as separate node (language-detected)
+  outer_tests: true                 # full test suite as separate node (language-detected)
+
+# Implement-review retry loop
+retry:
+  max_implement_review_cycles: 3
+  rollback_strategy: "git_checkpoint"
+
+# Watchdog timers (wall-clock seconds)
+watchdog:
+  interactive_s: 3600               # 60 min
+  ci_s: 1800                        # 30 min
+  smoke_s: 600                      # 10 min
+  yolo_s: 3600                      # 60 min
+
+# Phase-boundary triage (semantic quality checks between phases)
+# Pure function — no LLM calls. Evaluates typed output from preceding phase.
+phase_triage:
+  enabled: true
+  score_threshold: 4              # minimum score to proceed without warning
+  skip_in: []                     # never skip — triage is free (pure function)
+
+# Reflection overrides for go graph (higher caps than standalone)
+reflection:
+  levels:
+    l3: { max_per_run: 8 }
+    l4: { max_per_run: 4 }
+  max_llm_reflections_per_run: 8

@@ -1,0 +1,32 @@
+# Backend options contract: CCAgentBackend (quick MCP graph) — run `aido config explain cc_agent` to inspect.
+# Quick research — 4-node MCP-based graph.
+# N1 Jinja render → N2 MCP Gemini call → N3 citation_validation → N4 citation_resolution.
+# Use for lightweight factual lookups, single-pass summaries, quick sanity checks.
+# ~30-90 seconds wall-clock. No multi-agent loop, no synthesis.
+
+graph_type: quick
+
+quick:
+  # Default model for N2 MCP call — deep-research routes to Interactions API
+  model: deep-research
+  # Fallback model when deep-research unavailable (no paid API key)
+  fallback_model: gemini-3.1-pro-preview
+  # Output directory for quick research docs
+  output_dir: docs/research/quick
+  # Citation resolution model (N4)
+  citation_model: haiku
+
+timeouts:
+  mcp_call_s: 120
+  total_run_s: 300
+
+mid_run_quota:
+  enabled: false  # Quick graph is single-pass — no mid-run quota gates
+  proximity_buffer_pct: 3.0
+  dedup_window_s: 30.0
+  nats_timeout_s: 35
+
+# TASK-0 D8 — verify_and_remediate disabled at quick depth (snappy lookups,
+# no remediation overhead).
+verify_and_remediate:
+  enabled: false

@@ -1,0 +1,376 @@
+[project]
+name = "aido"
+dynamic = ["version"]
+description = "AI-powered development orchestrator built on LangGraph"
+readme = "README.md"
+requires-python = ">=3.11.5"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "langgraph>=0.4.0",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    "langgraph-checkpoint-postgres>=2.0.0",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
+    "langchain-core>=0.3.0",
+    "langchain-mcp-adapters>=0.1.0",
+    "claude-agent-sdk>=0.2",
+    "python-dotenv>=1.0.0",
+    "google-genai>=1.0.0",
+    "anthropic>=0.97.0",
+    "trafilatura>=2.0.0",
+    "markdownify>=1.2.4",
+    "httpx>=0.25.0",
+    "nats-py>=2.6.0",
+    "structlog>=24.0",
+    "rich>=13.0",
+    "jinja2>=3.1.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "watchdog>=4.0.0",
+    # Citation validation deps: promoted from the former [citation]
+    # extra to main deps because citation_validation runs by default in the
+    # research graph at thorough/deep depth (via the verify-research-citations.py
+    # subprocess). Keeping them optional silently no-op'd validation on standard
+    # installs. The research preflight also hard-fails if these are missing.
+    "arxiv>=2.1.0",
+    "habanero>=1.2.0",
+    "requests>=2.31.0",
+    "pdfplumber>=0.11.0",
+    "pyalex>=0.14",
+    "semanticscholar>=0.8.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.0.0",
+    "boto3>=1.43.63",
+]
+
+[project.optional-dependencies]
+dev = [
+    "hypothesis>=6.0",
+    "mutmut>=3.0",
+    "pytest>=8.0",
+    "pytest-timeout>=0.5",
+    # google-genai is a main dependency (see [project.dependencies]); not duplicated here.
+    "langchain-google-genai>=2.0.0",
+    "langchain-anthropic>=0.3.0",
+]
+api = [
+    # google-genai is a main dependency; this extra adds only the langchain adapters.
+    "langchain-google-genai>=2.0.0",
+    "langchain-anthropic>=0.3.0",
+]
+# (Former `citation` extra removed in TASK-0 — its deps were promoted to main
+# [project.dependencies] because citation_validation runs by default in the
+# research graph at thorough/deep depth and must always be present, not optional.)
+video = [
+    "scenedetect[opencv]>=0.6.4",
+    "rapidocr-onnxruntime>=1.3.0",
+    "pyobjc-framework-Vision>=10.0; sys_platform == 'darwin'",
+]
+
+[tool.mutmut]
+source_paths = ["src"]
+only_mutate = [
+    "src/aido/analyzer/generative.py",
+    "src/aido/analyzer/cross_run.py",
+]
+pytest_add_cli_args = ["-q", "--tb=short"]
+pytest_add_cli_args_test_selection = [
+    "tests/test_cross_family_analyst.py",
+]
+mutate_only_covered_lines = false
+
+[project.scripts]
+aido = "aido.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sergeiware/aido"
+Repository = "https://github.com/sergeiware/aido"
+
+# Declares aido's loop distilled_projection adapter for
+# cross-process discovery by the platform integration's own doctor/scheduler process (which
+# cannot see aido's in-process register_retention_adapter() call — that only
+# helps within aido's own process, e.g. its test suite). Name/version/module
+# path must match aido.substrate_domains._register_loop_distilled_projection's
+# LOOP_DISTILLED_PROJECTION_ID/_VERSION and aido.loop_retention.distilled_projection.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# Explicit content extensions (not "**/*") so a local build never sweeps
+# __pycache__/.pyc or other build/runtime artifacts into the exact-copy
+# vendored bundle — that content is packaged-manifest-governed (T-04R/T-05R).
+"aido._public_docs" = ["**/*.jinja", "**/*.json", "**/*.md"]
+"aido.citation_validator" = ["config.toml"]
+"aido.editor" = ["static/**/*"]
+"aido.migrations" = ["**/*.py", "**/*.mako"]
+"aido.prompts" = ["*.md", "templates/**/*"]
+"aido" = ["*.json", "configs/*.yaml"]
+
+[tool.setuptools.dynamic]
+version = {attr = "aido.__version__.__version__"}
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+# The formatter must not touch markdown. ruff 0.16 began formatting
+# Python code blocks embedded in `.md`, which took `ruff format --check .` from
+# 473 files / 0 to reformat (0.15.x) to 918 files / 53 to reformat — every one of
+# those 53 a doc under docs/, zero Python source. Docs here carry *illustrative*
+# snippets: deliberately elided (`...`), sometimes intentionally showing the wrong
+# way, sometimes fragments that are not valid modules. Reformatting them churns
+# docs for no reader benefit and can silently destroy the point an example is
+# making. Python source itself is fully formatted and stays gated.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+# EXPLICIT rule contract — never remove `select`.
+#
+# This list was previously absent: the repo set only `extend-select = ["T201"]`,
+# so the enabled rule set was silently whatever ruff's *default* happened to be.
+# That made the lint gate version-dependent rather than a deliberate choice —
+# ruff 0.16.0 broadened its default from the historical `E4,E7,E9,F` to ~414
+# rules, and the same unchanged code went from 5 findings (0.15.5) to 341 (0.16.0).
+# A minor-version bump must never again silently redefine what this repo lints.
+#
+# Families are enumerated deliberately, not by taking whole prefixes: measured on
+# this repo, `S` alone is 6,949 findings (6,612 of them S101 `assert` in tests),
+# `PLC0415` is 1,745, `PLR2004` is 627, `G004` is 456 and `TRY003` is 345. Those
+# are style positions this project has not taken, so their families are selected
+# rule-by-rule where they catch defects and otherwise left out.
+select = [
+    # Correctness / bug-catching core.
+    "F",      # pyflakes — undefined names, unused imports
+    "E4",     # import placement
+    "E7",     # statement-level pycodestyle (incl. E731 lambda-assignment)
+    "E9",     # syntax / IO errors
+    "W",      # pycodestyle warnings
+    "PLE",    # pylint errors — always real
+    "B",      # bugbear — mutable defaults, blind assertRaises, bad .strip()
+    "ASYNC",  # blocking calls in async defs
+    "DTZ",    # naive datetimes — real bugs in a repo that persists timestamps
+    "LOG",    # logging misuse
+    "PGH",    # blanket type: ignore / noqa
+    "BLE",    # blind `except Exception` — deliberate sites carry a noqa + reason
+    "RUF",    # ruff-native checks (see per-rule opt-outs in `ignore` below)
+    # Modernization / clarity, all low-count and mechanical here.
+    "I",      # import sorting
+    "UP",     # pyupgrade
+    "C4",     # comprehensions
+    "SIM",    # simplifications
+    "PIE",    # misc. anti-patterns
+    "PERF",   # obvious performance mistakes
+    "FURB",   # refurb modernizations
+    "ISC",    # implicit string concat
+    "FLY",    # static string join
+    "FA",     # __future__ annotations
+    "INT",    # gettext
+    "YTT",    # sys.version misuse
+    "EXE",    # shebang / exec-bit agreement
+    "T20",    # print() outside CLI surfaces (was the repo's only extend-select)
+    # Individually selected rules from families whose bulk is style-only.
+    "PLW",    # pylint warnings — subprocess check=, loop-var rebinding
+    "PLR1704",  # argument shadowed by a local — can hide real bugs
+    "PLR1714",  # repeated equality comparison
+    "PLR5501",  # collapsible else-if
+    "S110",   # try/except/pass — swallowed exception
+    "S112",   # try/except/continue — swallowed exception
+    "TRY002",  # raising bare Exception
+    "TRY004",  # wrong exception type for a type check
+]
+ignore = [
+    # cli.py deliberately sets warnings.filterwarnings / logging config before
+    # some imports to suppress noisy pydantic-v1 / urllib3 / langsmith messages
+    # at import time. Reordering would re-trigger the noise.
+    "E402",
+    # ── Deliberate style positions (each measured on this repo) ──────────────
+    # NOTE: BLE001 and S110 are deliberately NOT ignored here. The codebase
+    # already carries 98 `# noqa: BLE001` and 29 `# noqa: S110` annotations, each
+    # with a written per-site rationale ("best-effort", "must fail open", "invalid
+    # cache data is intentionally ignored"). A blanket ignore would discard 127
+    # documented decisions and stop distinguishing a deliberate degradation path
+    # from an accidental one. Both rules stay selected; each new deliberate site
+    # earns a noqa with a reason.
+    # RUF001/002/003 ambiguous-unicode (27 sites). Prose docstrings, comments and
+    # user-facing CLI strings intentionally use en/em dashes and typographic
+    # quotes. These flag the *character*, not a defect.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    # SIM105 suppressible-exception (10) — suggests contextlib.suppress; a bare
+    # try/except with an explanatory comment reads better at these sites.
+    "SIM105",
+    # SIM108 ternary-instead-of-if-else (6) — collapsing multi-line branches into
+    # a ternary here reduces readability at this line-length.
+    "SIM108",
+    # PERF401/403 manual comprehension (19) — the loop bodies carry comments and
+    # conditionals that a comprehension would obscure.
+    "PERF401",
+    "PERF403",
+    # PLW0603 global-statement (4) — module-level singleton caches, deliberate.
+    "PLW0603",
+    # UP042 replace-str-enum (4) — StrEnum changes serialization behavior; this
+    # is a migration decision, not a lint fix.
+    "UP042",
+    # RUF005 collection-literal-concatenation (11) — `[*a, b]` unpacking is not
+    # clearer than `a + [b]` for these command-list builders.
+    "RUF005",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# ── Test-only relaxations ────────────────────────────────────────────────────
+# SIM117 nested-with: all 71 sites are in tests, and every one is a stack of
+# `mock.patch` context managers. Combining them into one parenthesized `with`
+# makes the patch set harder to read and to edit line-by-line, which is the
+# thing these tests do most. Not a defect class in test code.
+# PLW1510 subprocess-run-without-check: test fixtures shell out to `git init` /
+# `git commit` to build throwaway repos in tmp_path; a failure surfaces
+# immediately as the assertion that follows.
+# RUF059 unused-unpacked-variable: tests unpack fixture tuples and use a subset.
+# RUF043 pytest-raises-ambiguous-pattern: match= strings here are literal
+# messages, intentionally not regexes.
+# B017 assert-raises-exception: one test asserts *any* exception escapes a
+# recovery path — the breadth is the assertion.
+# TRY002 raise-vanilla-class: test doubles raise Exception to simulate failure.
+# B007 unused-loop-control-variable: loop-and-count over fixture data.
+"tests/*" = ["SIM117", "PLW1510", "RUF059", "RUF043", "B017", "TRY002", "B007"]
+"tests/**/*.py" = ["SIM117", "PLW1510", "RUF059", "RUF043", "B017", "TRY002", "B007"]
+# ── citation_validator/: external-metadata clients ────────────────────────────
+# Every module in this package is a thin client over a third-party bibliographic
+# API (Semantic Scholar, CrossRef, OpenAlex, DBLP, Unpaywall, CORE, OpenReview)
+# whose documented contract is to answer "found / not found" and NEVER to
+# propagate. A validator run walks hundreds of citations across seven services;
+# one service returning malformed JSON, or a `requests` version raising a new
+# exception subclass, must degrade that single lookup, not abort the run. The
+# alternative — enumerating each library's failure modes — makes any upstream
+# exception-type change a hard outage in a batch job that takes hours to redo.
+# The sentinel return IS the error handling here; that's why these swallow.
+"src/aido/citation_validator/*.py" = ["BLE001", "S110"]
+# ── reflection_db.py: the `conn` parameter/local shadow ──────────────────────
+# 21 functions share one idiom: `eng = conn or get_engine()` followed by
+# `with eng.begin() as conn:`. PLR1704 flags the local rebinding its own
+# parameter's name. Checked with an AST pass (every function taking `conn`,
+# looking for a Load of `conn` after the with-block's end_lineno): NO function
+# reads the parameter after the rebinding, so the shadow is confined to the
+# with-block and semantics are unaffected. It is a naming smell, not a bug.
+#
+# Left as-is deliberately: the parameter is misnamed (it is typed
+# `Engine | None`, never a Connection), so the correct fix is renaming the
+# PARAMETER, not the local — and `conn=` is a public keyword used at 227 call
+# sites across src/ and tests/. That rename is a real refactor with its own
+# review, not a drive-by inside a lint sweep. `conn` is also the house name for
+# the local (83 uses across src/aido/), so renaming the local instead would
+# make this file inconsistent with every other module to satisfy a linter.
+"src/aido/reflection_db.py" = ["PLR1704"]
+# Operator scripts and citation diagnostics print to stdout or stderr.
+"scripts/*.py" = ["T201"]
+"src/aido/citation_validator/cli.py" = ["T201"]
+"src/aido/citation_validator/nli.py" = ["T201"]
+"src/aido/citation_validator/validator_config.py" = ["T201"]
+# db_setup.py is a CLI wizard that writes progress directly to stdout/stderr.
+"src/aido/db_setup.py" = ["T201"]
+# cmd_web.py is a CLI subcommand module — intentional print for output.
+"src/aido/cmd_web.py" = ["T201"]
+# cmd_validate_backends.py is a CLI subcommand module — intentional print for output.
+"src/aido/cmd_validate_backends.py" = ["T201"]
+# cmd_doctor.py is a CLI subcommand module — intentional print for output.
+"src/aido/cmd_doctor.py" = ["T201"]
+# cmd_config.py is a CLI subcommand module — intentional print for output.
+"src/aido/cmd_config.py" = ["T201"]
+
+[tool.pytest.ini_options]
+# Discard a passing test's tmp_path directory immediately, keeping only
+# a failing one's -- the only case the directory is evidence. Complements (never
+# substitutes for) conftest.py's `_make_tmp_path_deletable`: this policy controls
+# WHETHER a delete is attempted, the fixture is what makes it succeed against
+# git's read-only loose objects.
+tmp_path_retention_policy = "failed"
+testpaths = ["tests"]
+# "." resolves pytest_memory_guard.py at repo root for `-p pytest_memory_guard`
+# below: `python -m pytest` puts cwd on sys.path automatically, but a direct
+# `pytest` entry-point invocation (as CI/test-gate hooks use) does not.
+pythonpath = ["src", "."]
+addopts = "-p pytest_memory_guard"
+timeout = 120
+# Keep temporary-root handling active and leave optional process monitoring disabled by default.
+testkit_enabled = false
+markers = [
+    "integration: subprocess integration tests — included in pre-push gate",
+    "live_mcp_search: hits the real web-search MCP server — opt in with AIDO_LIVE_MCP_SEARCH=1 (needs corporate-network position)",
+    "live_claude_cli: opts out of the autouse guard that blocks live claude CLI subprocesses",
+    "requires_platform_integration: exercises the optional platform integration with a synthetic package",
+]
+
+[tool.uv]
+required-version = ">=0.13.8"
+default-groups = ["dev"]
+# Security floors on transitive dependencies.
+# - starlette <= 1.0.0: GHSA-86qp-5c8j-p5mr (MODERATE — missing Host-header
+#   validation poisons request.url.path, bypassing path-based security checks);
+#   patched 1.0.1. Reaches us via fastapi / mcp / sse-starlette (all allow >= 1.x).
+# - pyjwt < 2.13.0: CVE-2026-48522/48524/48525/48526 (jpadilla/pyjwt security
+#   advisories; up to HIGH — CVE-2026-48526 is C:H/I:H signature-forgery class);
+#   patched 2.13.0. Reaches us via mcp[crypto] (requires pyjwt[crypto]>=2.10.1).
+#   Not yet a Dependabot alert (GitHub global advisory DB hadn't ingested them at
+#   fix time), but the advisories are real and affect the locked version.
+# Both lock versions simply predated the patched releases.
+constraint-dependencies = [
+    "certifi>=2026.10.18",
+    "filelock>=4.2.1",
+    "langgraph>=1.2.14",
+    "langgraph-checkpoint-postgres>=3.1.3",
+    "langgraph-checkpoint-sqlite>=3.1.2",
+    "langgraph-sdk>=0.4.6",
+    "mako>=1.4.2",
+    "mcp>=1.30.0",
+    "pillow>=13.0.0",
+    "pyasn1>=0.6.5",
+    "pyjwt>=2.15.0",
+    "setuptools>=84.1.0",
+    "soupsieve>=4.0.0",
+    "starlette>=1.0.1",
+    "urllib3>=2.8.0",
+    "virtualenv>=21.14.9",
+]
+
+[tool.ai-fleet]
+uv-lock-revision = 5
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "pytest-timeout>=0.5",
+    "pytest-cov>=7.1.0",
+    "pytest-randomly>=4.1.0",
+    "pytest-xdist>=3.8.0",
+    # TASK-0: lives here (not [project.optional-dependencies]) for the same
+    # reason TASK-0 already established for ruff/pre-commit -- a bare
+    # `uv sync`/`uv run` installs it, while an extra requires `--extra dev`
+    # explicitly. Without it, `uv run pytest` (the documented `make test`
+    # command) fails to even collect tests/test_auth_resolution.py and
+    # tests/test_dispatch_enforcement.py.
+    "hypothesis>=6.0",
+    "mutmut>=3.0",
+    # Exact pin, kept equal to the ruff-pre-commit `rev` in .pre-commit-config.yaml
+    # and enforced by scripts/check_ruff_version_sync.py. A floor (ruff>=X) lets
+    # `uv lock --upgrade` drift the CLI away from the hook's pinned version, so the
+    # gate and the terminal disagree about what is a lint error.
+    # TASK-0: lives here (not [project.optional-dependencies]) so a bare
+    # `uv sync`/`uv run` installs it — an extra requires `--extra dev` explicitly,
+    # which silently fell through to a stale global ruff on PATH otherwise.
+    "ruff==0.17.7",
+    "pre-commit>=4.0",
+]

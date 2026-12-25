@@ -1,0 +1,62 @@
+# Reflection system configuration — graduated triage + audit trail.
+# Controls how aggressively hlg analyzes and auto-fixes friction during runs.
+
+reflection:
+  enabled: true
+
+  # Graduated reflection thresholds
+  # Severity score ranges that map to each level (L0-L4)
+  thresholds:
+    l1_max: 2                        # score 1-2 → L1 micro-fix
+    l2_max: 4                        # score 3-4 → L2 quick analysis
+    l3_max: 6                        # score 5-6 → L3 focused reflection
+    # score 7+ → L4 full reflection
+
+  # Per-level settings. The L3 and L4 models are family aliases in code (`haiku` and `sonnet`,
+  # src/aido/reflection.py), resolved to the newest id at call time; no version is named here.
+  levels:
+    l1:
+      auto_apply: true               # auto-apply T1 fixes (timeout bumps, retry adjustments)
+    l2:
+      auto_apply: true               # auto-apply T1+T2 heuristic fixes
+      reorder_fallback_chains: true   # allow fallback chain reordering
+    l3:
+      max_tokens: 1024               # shorter than L4 — targeted analysis
+      max_per_run: 5                 # cap L3 reflections per run
+    l4:
+      max_tokens: 2048
+      max_per_run: 2                 # cap L4 reflections per run (expensive)
+
+  # Cost control
+  max_llm_reflections_per_run: 5     # total L3+L4 cap across entire run
+  budget_s: 30                       # max wall-clock seconds for all reflection in a run
+
+  # Trigger thresholds (for should_reflect terminal gate)
+  trigger:
+    min_retry_count: 3               # trigger if retries > N
+    min_fallback_triggers: 1         # trigger if any fallback fired
+    on_zero_output: true             # trigger on zero-output guard
+    on_error: true                   # trigger on any error
+
+  # T1 auto-apply bounds
+  t1_bounds:
+    claude_call_s: [30, 600]
+    gemini_call_s: [30, 600]
+    synthesis_call_s: [60, 3600]
+    compile_call_s: [60, 1200]
+    total_run_s: [600, 14400]
+    cli_timeout_retries: [0, 5]
+
+  # Approval mode — controls when human review is required
+  approval:
+    mode: "auto"                     # auto | approve_first | approve_after | audit_only
+    notify_on_apply: true            # log event + CLI output when changes are applied
+    notify_on_propose: true          # log event for all proposals (even unapplied)
+
+  # Safety
+  cooldown_runs: 5                   # runs before re-tuning same parameter
+  observation_window: 3              # runs to observe after T2 auto-apply
+  circuit_breaker_threshold: 2       # regressions before freezing parameter
+
+  # History
+  baseline_window: 10                # number of recent runs for baseline stats

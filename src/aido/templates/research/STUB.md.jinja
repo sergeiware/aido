@@ -1,0 +1,79 @@
+---
+title: {{ title | default("[Research Topic]") }}
+category: research
+tags: [research]
+status: stub
+source: "{{ source | default("aido-stub") }}"
+template_version: "research-1.2.0"
+{%- if task %}
+task: {{ task }}
+{%- endif %}
+{%- if jira %}
+jira: {{ jira }}
+{%- endif %}
+{%- if registry_id %}
+registry_id: {{ registry_id }}
+{%- endif %}
+---
+
+# {{ title | default("[Research Topic]") }}
+
+**Status:** stub
+
+**Created:** {{ date | default("YYYY-MM-DD") }}
+
+<!-- doc:region name="context" kind="immutable" -->
+
+## Context
+
+{{ context | default("[Original framing — set once, frozen thereafter.]") }}
+
+<!-- /doc:region name="context" -->
+
+<!-- doc:region name="body" kind="replaceable" -->
+
+(synthesis will populate this region)
+
+<!-- /doc:region name="body" -->
+
+<!-- doc:region name="ambiguous_items" kind="replaceable" -->
+
+## Ambiguous Items from Auto-Remediation (Post-Run Review)
+
+(none yet — auto-populated by verify_and_remediate node)
+
+<!-- /doc:region name="ambiguous_items" -->
+
+<!-- doc:region name="appendix_research_prompt" kind="immutable" -->
+
+## Appendix: Research Prompt
+
+{%- if registry_id %}
+**Registry ID:** {{ registry_id }}
+{%- endif %}
+{%- if model %}
+**Model:** {{ model }}
+{%- endif %}
+{%- if date %}
+**Date:** {{ date }}
+{%- endif %}
+
+```text
+{{ prompt | default("[Full prompt text here]") }}
+```
+
+<!-- /doc:region name="appendix_research_prompt" -->
+
+<!-- doc:region name="appendix_provenance" kind="replaceable" -->
+
+## Appendix: Provenance Ledger
+
+(none yet — auto-populated at commit from the validated provenance ledger)
+
+<!-- /doc:region name="appendix_provenance" -->
+
+<!-- doc:region name="run_history" kind="append_only" -->
+
+## Run History
+
+<!-- /doc:region name="run_history" -->

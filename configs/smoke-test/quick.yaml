@@ -1,0 +1,63 @@
+# Smoke test config — quick depth, locked models.
+# For A/B testing: use --craft brief vs --craft dual with this SAME config.
+# All models pinned to single choices. API-only for Gemini (no CLI variance).
+
+depth: quick
+max_loops: 1
+mode: dual
+
+claude_researcher:
+  search_prompt_model: [sonnet]
+  initial_queries: 1
+  search_model: [api:gemini-3-flash-medium]
+  search_sources_per_round: 3
+  max_search_iterations: 1
+  analysis_model: [sonnet]
+  compile_model: [sonnet]
+
+gemini_researcher:
+  model: [api:gemini-3-flash-medium]
+  internal_search_queries: 1
+  internal_gap_queries: 0
+  target_sources: 3
+  max_external_iterations: 1
+
+synthesis:
+  model: [sonnet]
+
+context:
+  primary: 3000
+  secondary: 2000
+  history: 1000
+  max_history: 3000
+
+prompt_style:
+  craft_prompt: brief  # Override with --craft dual for B run
+  craft_prompt_model: [sonnet]
+  detail_level: brief
+  source_format: minimal
+  search_breadth: narrow
+  citation_mode: "off"
+
+timeouts:
+  claude_call_s: 120
+  gemini_call_s: 120
+  total_run_s: 1800
+  gap_analysis_min_remaining_s: 180
+
+claude_thinking:
+  craft_prompt: low
+  search_prompt: low
+  researcher: medium
+  synthesis: high
+  gap_analysis: low
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 0  # No CLI retries — API only
+  claude_search_prompt: 1
+  claude_analysis: 1
+  claude_compile: 1
+  claude_synthesis: 1
+  researcher: 1
+  synthesis: 1

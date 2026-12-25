@@ -1,0 +1,7 @@
+# Smoke mode configuration — controls aido --smoke behavior.
+# Copy to ~/.aido/smoke.yaml to override defaults.
+smoke:
+  offline: true          # default — stub Gemini + DB + registry ID
+  use_real_gemini: false # override: make actual Gemini call (cheapest model)
+  use_real_db: false     # override: write draft row to DB
+  model: "gemini-2.5-flash-lite"  # model used if use_real_gemini=true

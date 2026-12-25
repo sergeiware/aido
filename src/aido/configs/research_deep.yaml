@@ -1,0 +1,135 @@
+# Backend options contract: RoutingBackend/APIBackend — run `aido config explain routing` to inspect.
+# v2 Deep research — more iterations, more sources, thorough investigation.
+# Use for complex topics. ~15-30 min wall-clock. Best for unattended runs.
+# v2 additions: brief prompt crafting, strict citations, 100K synthesis cap,
+#   1200s synthesis timeout, single-loop gap analysis (P2).
+
+max_loops: 3
+mode: dual
+
+claude_researcher:
+  search_prompt_model: [opus, sonnet]
+  initial_queries: 6
+  search_model:
+    - gemini-3.1-pro-high
+    - gemini-3.1-pro-medium
+    - gemini-3.1-pro-low
+    - gemini-3-flash-high
+    - gemini-3-flash-medium
+    - gemini-3-flash-low
+  search_sources_per_round: 15
+  max_search_iterations: 10
+  analysis_model: [opus, sonnet]
+  compile_model: [opus, sonnet]
+
+gemini_researcher:
+  model:
+    - deep-research
+    - pro
+    - flash
+    - api:gemini-3.1-pro-high
+  internal_search_queries: 6
+  internal_gap_queries: 4
+  target_sources: 15
+  max_external_iterations: 3
+
+synthesis:
+  model: [opus, sonnet]
+  input_cap: 100000  # v2: graduated cap — summarize older sections above this
+  summarize_model: [sonnet, haiku]  # sonnet for deep — better citation preservation
+  summarize_history_model: [sonnet, haiku]
+  convergence_threshold: 0.05
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 50000  # deep gets more context for gap analysis
+
+gap_analysis:
+  dual: true  # Claude + Gemini identify gaps independently, then merge
+  cross_review: false  # Future: each reviews the other's gaps before merge (needs smoke test)
+
+context:
+  primary: 10000
+  secondary: 8000
+  history: 6000
+  max_history: 16000
+
+prompt_style:
+  craft_prompt: dual  # dual-strategist: Claude + Gemini craft prompts independently, then merge
+  craft_prompt_model: [sonnet, haiku]  # sonnet for deep — better prompt crafting
+  detail_level: thorough
+  source_format: detailed
+  search_breadth: broad
+  citation_mode: strict  # v2: strict citations for deep depth
+  synthesis_anchor: |
+    ## REPORT STYLE (hard anchor — do not override)
+    Write for a technical reader who has NOT read the source papers. For every key finding:
+    - Explain the concept or technique briefly before citing evidence for it
+    - Include WHY it matters for practical implementation, not just WHAT was found
+    - Connect findings to each other — show how they relate, conflict, or build on each other
+    Do NOT write a pure literature review. Write a practical technical guide backed by evidence.
+
+timeouts:
+  claude_call_s: 300
+  gemini_call_s: 1800  # deep-research primary — Interactions API can take 5-20 min
+  compile_call_s: 600
+  synthesis_call_s: 1800  # bumped from 1200 — 153K input took 950s on deep run, too close
+  total_run_s: 7200  # 120 min safety net — gap_analysis_min_remaining_s is the primary time control
+  gap_analysis_min_remaining_s: 900  # 15 min — opus synthesis alone can take 15 min
+
+claude_thinking:
+  craft_prompt: low
+  search_prompt: low
+  researcher: high
+  synthesis: high
+  gap_analysis: medium
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 2
+  claude_search_prompt: 2
+  claude_analysis: 2
+  claude_compile: 2
+  claude_synthesis: 2
+  researcher: 3
+  synthesis: 2
+
+# v2 enhancements (E1–E5, D7, D9–D10)
+claude_researcher_enabled: true  # deep tier: Claude + Gemini dual research
+scratchpad_model: [sonnet, haiku]
+adversarial_critic_model: [sonnet]
+
+sprt:
+  enabled: true
+  min_rounds: 1
+  min_new_findings: 2
+  consecutive_rounds: 2
+
+retrieval_tools:
+  keyword: true
+  direct_read: true
+  semantic: false  # enable once embedding infra is in place
+
+extensions:
+  scratchpad: true
+  adversarial_critic: true  # on at deep — Sonnet critic
+  sprt: true
+  iew_voting: true
+
+budgets:
+  claude_tokens: 0
+  gemini_api_usd: 2.0  # Per-run Gemini API budget in USD
+
+mid_run_quota:
+  enabled: true
+  proximity_buffer_pct: 2.0
+  dedup_window_s: 30.0
+  nats_timeout_s: 35
+
+citation_validation:
+  enabled: true
+  streaming: true
+  timeout_s: 600
+
+# TASK-0 D8 — Opus remediation at thorough+ tier; Sonnet fallback.
+verify_and_remediate:
+  enabled: true
+  model: [opus, sonnet]

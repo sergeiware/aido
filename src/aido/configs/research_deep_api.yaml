@@ -1,0 +1,140 @@
+# Backend options contract: APIBackend — run `aido config explain api` to inspect.
+# Deep research — Claude-only (solo mode), direct Anthropic API backend.
+# Use for metered Claude API research without Gemini CLI.
+# Equivalent depth to research_deep.yaml but without Gemini researcher and
+# dual gap analysis — compensated by bumped queries, iterations, and loops.
+# ~45-75 min wall-clock with Opus + extended thinking.
+#
+# Run with: aido research --config configs/research_deep_api.yaml --raw "prompt"
+
+max_loops: 3
+mode: solo
+
+claude_researcher:
+  search_prompt_model: [opus, sonnet]
+  initial_queries: 8            # bumped from 6 — no Gemini cross-coverage
+  search_model:
+    - opus
+    - sonnet
+  search_sources_per_round: 16  # bumped from 15
+  max_search_iterations: 12     # bumped from 10
+  analysis_model: [opus, sonnet]
+  compile_model: [opus, sonnet]
+
+researcher:
+  web_search_model: sonnet   # TASK-0: Sonnet summarizer for the decoupled web_search sub-call (fidelity on complex/technical sources)
+
+synthesis:
+  model: [opus]
+  input_cap: 100000
+  summarize_model: [sonnet, haiku]
+  summarize_history_model: [sonnet, haiku]
+  convergence_threshold: 0.05
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 50000
+
+gap_analysis:
+  dual: false
+
+stage2_critics:
+  perspectives: true
+  heterogeneous: false
+  model: [sonnet]
+  cross_review: false
+
+context:
+  primary: 10000
+  secondary: 8000
+  history: 6000
+  max_history: 16000
+
+prompt_style:
+  craft_prompt: solo
+  craft_prompt_model: [opus, sonnet]
+  detail_level: thorough
+  source_format: detailed
+  search_breadth: broad
+  citation_mode: strict
+  synthesis_anchor: |
+    ## REPORT STYLE (hard anchor — do not override)
+    Write for a technical reader who has NOT read the source papers. For every key finding:
+    - Explain the concept or technique briefly before citing evidence for it
+    - Include WHY it matters for practical implementation, not just WHAT was found
+    - Connect findings to each other — show how they relate, conflict, or build on each other
+    Do NOT write a pure literature review. Write a practical technical guide backed by evidence.
+
+timeouts:
+  claude_call_s: 300
+  compile_call_s: 900
+  synthesis_call_s: 1800
+  total_run_s: 10800      # 3h safety net (extra loop vs thorough)
+  gap_analysis_min_remaining_s: 900
+
+claude_thinking:
+  craft_prompt: low
+  search_prompt: low
+  researcher: high
+  synthesis: high
+  gap_analysis: high
+  summarize_history: low
+
+claude_api:
+  max_tokens: 16000
+  thinking:
+    craft_prompt: 2000
+    search_prompt: 1000
+    researcher: 8000
+    synthesis: 10000
+    gap_analysis: 8000
+    summarize_history: 1000
+
+retries:
+  cli_timeout_retries: 2
+  claude_search_prompt: 2
+  claude_analysis: 2
+  claude_compile: 2
+  claude_synthesis: 2
+  researcher: 3
+  synthesis: 2
+
+claude_researcher_enabled: true
+scratchpad_model: [sonnet, haiku]
+adversarial_critic_model: [sonnet]
+
+sprt:
+  enabled: true
+  min_rounds: 1
+  min_new_findings: 2
+  consecutive_rounds: 2
+
+retrieval_tools:
+  keyword: true
+  direct_read: true
+  semantic: false
+
+extensions:
+  scratchpad: true
+  adversarial_critic: true
+  sprt: true
+  iew_voting: false
+
+budgets:
+  claude_tokens: 0
+  gemini_api_usd: 0.0
+
+mid_run_quota:
+  enabled: false
+
+backend:
+  backend: api
+  # api_key and base_url come from env: ANTHROPIC_API_KEY / ANTHROPIC_FOUNDRY_API_KEY + ANTHROPIC_FOUNDRY_BASE_URL
+
+citation_validation:
+  enabled: true
+  streaming: true
+  timeout_s: 600
+
+# TASK-0 D8 — Opus remediation at thorough+ tier; Sonnet fallback.
+verify_and_remediate:
+  enabled: true
+  model: [opus, sonnet]

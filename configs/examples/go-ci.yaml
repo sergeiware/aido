@@ -1,0 +1,86 @@
+# go-ci.yaml — Full SDLC pipeline config for CI/automated environments.
+#
+# When to use:
+#   - CI pipelines (GitHub Actions, etc.) where there's no human at the terminal
+#   - Automated nightly tasks or scheduled implementation jobs
+#   - Trusted, low-risk changes where the full review cycle is the quality gate
+#   - Fully autonomous "yolo" runs for pre-approved specs
+#
+# Usage:
+#   aido go "spec" --task-id TASK-1 --mode ci --config configs/examples/go-ci.yaml
+#   aido go "spec" --task-id TASK-1 --mode yolo --config configs/examples/go-ci.yaml
+#
+# Key differences from go_default.yaml:
+#   - All human gates disabled in ci/yolo modes
+#   - pr_mode: pr — creates a GitHub PR instead of committing directly (safer for CI)
+#   - Shorter watchdog timers to fail fast in CI
+#   - Haiku used for triage (cost saving — not the bottleneck)
+
+base_branch: main
+pr_mode: pr           # Create GitHub PRs instead of direct commits — safer for CI
+
+context:
+  brief: docs/brief.md
+  architecture: docs/designs/architecture.md
+  roadmap: docs/roadmap/master-roadmap.md
+
+gates:
+  plan:
+    enabled: false    # No plan gate in CI — spec is pre-approved
+    skip_in: [ci, smoke, yolo]
+  uat:
+    enabled: false    # No UAT gate — automated verification is the gate
+    skip_in: [ci, smoke, yolo]
+
+modes:
+  interactive:
+    description: "Full human-gated pipeline (not recommended with this config — use go_default.yaml)"
+  ci:
+    description: "CI mode — no human gates, full verification, PR on completion"
+  smoke:
+    description: "Smoke test — no gates, stub verification, PR skipped"
+  yolo:
+    description: "Fully autonomous — all gates auto-approved, PR created"
+    gates:
+      plan: { enabled: false }
+      uat: { enabled: false }
+
+models:
+  research: [sonnet]                    # Sonnet for research — Opus is overkill for CI context
+  plan: [opus, sonnet]                  # Opus for planning — plan quality drives everything downstream
+  implement: [opus, sonnet]
+  review: [sonnet, haiku]
+  triage: [haiku]                       # Haiku for triage — low-stakes routing decisions
+
+timeouts:
+  research_s: 180                       # Shorter — CI should fail fast if research stalls
+  plan_s: 120
+  implement_s: 600
+  review_s: 120
+  total_s: 2400                         # 40 min total cap (tighter than interactive 60 min)
+
+verification:
+  inner_tools: true                     # Check + lint inside implement
+  outer_build: true                     # Full build as separate node
+  outer_tests: true                     # Full test suite — hard gate before PR
+
+retry:
+  max_implement_review_cycles: 2        # 2 cycles instead of 3 — fail faster in CI
+  implement_max_turns: 12
+  rollback_strategy: git_checkpoint
+
+reflection:
+  l3_max_per_run: 4                     # Fewer reflections — CI runs are high-volume
+  l4_max_per_run: 2
+  max_llm_reflections: 4
+
+phase_triage:
+  enabled: true
+  score_threshold: 4
+  skip_in: []
+
+watchdog:
+  interactive_s: 2400   # Shorter than default (3600)
+  ci_s: 1200            # 20 min — tight CI budget
+  smoke_s: 300          # 5 min smoke
+  yolo_s: 2400          # 40 min yolo cap

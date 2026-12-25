@@ -1,0 +1,113 @@
+# Backend options contract: RoutingBackend/APIBackend — run `aido config explain routing` to inspect.
+# Custom deep config for reflection/go graph research.
+# Uses 3.1-pro-high for Gemini researcher (best reasoning for cutting-edge topics).
+# 3-flash-high for search (web search doesn't need pro reasoning).
+# Dual gap analysis with cross-review enabled.
+
+depth: deep
+max_loops: 4
+mode: dual
+
+claude_researcher:
+  search_prompt_model: [opus]
+  initial_queries: 6
+  search_model:
+    - api:gemini-3-flash-high  # API-only, no CLI variance
+    - gemini-3-flash-medium
+    - gemini-3-flash-low
+  search_sources_per_round: 15
+  max_search_iterations: 10
+  analysis_model: [opus]
+  compile_model: [opus]
+
+gemini_researcher:
+  model:
+    - api:gemini-3.1-pro-high  # Locked to pro-high API only
+    - api:gemini-3.0-pro-high
+    - gemini-3-flash-high
+    - gemini-3-flash-medium
+  internal_search_queries: 6
+  internal_gap_queries: 4
+  target_sources: 15
+  max_external_iterations: 3
+
+synthesis:
+  model: [opus]  # No fallback — opus only for this important research
+  input_cap: 200000  # Opus has 1M context — no need to compress aggressively
+  summarize_model: [sonnet]
+  summarize_history_model: [sonnet]
+  convergence_threshold: 0.05
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 100000  # More context for gap analysis too
+
+gap_analysis:
+  dual: true
+  cross_review: true  # Adversarial cross-review for this important topic
+
+context:
+  primary: 10000
+  secondary: 8000
+  history: 6000
+  max_history: 16000
+
+prompt_style:
+  craft_prompt: dual
+  craft_prompt_model: [opus]
+  detail_level: thorough
+  source_format: detailed
+  search_breadth: broad
+  citation_mode: strict
+  synthesis_anchor: |
+    ## REPORT STYLE (hard anchor — do not override)
+    Write for a technical reader who has NOT read the source papers. For every key finding:
+    - Explain the concept or technique briefly before citing evidence for it
+    - Include WHY it matters for practical implementation, not just WHAT was found
+    - Connect findings to each other — show how they relate, conflict, or build on each other
+    Do NOT write a pure literature review. Write a practical technical guide backed by evidence.
+
+timeouts:
+  claude_call_s: 300
+  gemini_call_s: 300  # Bumped for 3.1-pro-high (can take 200-250s)
+  compile_call_s: 600
+  synthesis_call_s: 1800  # Bumped from 1200 — 153K input took 950s, too close to timeout
+  total_run_s: 7200
+  gap_analysis_min_remaining_s: 900
+
+claude_thinking:
+  craft_prompt: medium
+  search_prompt: low
+  researcher: high
+  synthesis: high
+  gap_analysis: high  # Bumped for this run — gap quality matters most
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 2
+  claude_search_prompt: 2
+  claude_analysis: 2
+  claude_compile: 2
+  claude_synthesis: 2
+  researcher: 3
+  synthesis: 2
+  craft_prompt: 1
+  claude_gap_analysis: 2
+
+claude_api:
+  max_tokens: 24000
+  thinking:
+    craft_prompt: 3000
+    search_prompt: 1000
+    researcher: 14000
+    synthesis: 18000
+    gap_analysis: 10000
+    summarize_history: 2000
+
+citation_validation:
+  enabled: true
+  streaming: true
+  timeout_s: 600
+
+# TASK-0 D8 — Opus remediation at thorough+ tier; Sonnet fallback.
+verify_and_remediate:
+  enabled: true
+  model: [opus, sonnet]

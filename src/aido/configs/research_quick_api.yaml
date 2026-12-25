@@ -1,0 +1,128 @@
+# Backend options contract: APIBackend — run `aido config explain api` to inspect.
+# Quick research — Claude-only (solo mode), direct Anthropic API backend.
+# Use for metered Claude API research without Gemini CLI.
+# Note: the standard research_quick.yaml uses a Gemini MCP graph (graph_type: quick)
+# which requires Gemini. This preset uses the standard graph with minimal
+# settings to achieve comparable speed. ~8-15 min wall-clock.
+#
+# Run with: aido research --config configs/research_quick_api.yaml --raw "prompt"
+
+max_loops: 1
+mode: solo
+
+claude_researcher:
+  search_prompt_model: [sonnet, haiku]
+  initial_queries: 2
+  search_model:
+    - sonnet
+    - haiku
+  search_sources_per_round: 6
+  max_search_iterations: 3
+  analysis_model: [sonnet, haiku]
+  compile_model: [sonnet, haiku]
+
+synthesis:
+  model: [sonnet]
+  input_cap: 30000
+  summarize_model: [haiku]
+  summarize_history_model: [haiku]
+  convergence_threshold: 0.05
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 20000
+
+gap_analysis:
+  dual: false
+
+stage2_critics:
+  perspectives: false   # skip critics at quick depth — cost/time not justified
+  heterogeneous: false
+  model: [haiku]
+  cross_review: false
+
+context:
+  primary: 4000
+  secondary: 3000
+  history: 2000
+  max_history: 6000
+
+prompt_style:
+  craft_prompt: none    # skip crafting at quick depth
+  detail_level: standard
+  source_format: structured
+  search_breadth: narrow
+  citation_mode: standard
+  synthesis_anchor: |
+    ## REPORT STYLE (hard anchor — do not override)
+    Write for a technical reader who has NOT read the source papers. For every key finding:
+    - Explain the concept or technique briefly before citing evidence for it
+    - Include WHY it matters for practical implementation, not just WHAT was found
+    - Connect findings to each other — show how they relate, conflict, or build on each other
+    Do NOT write a pure literature review. Write a practical technical guide backed by evidence.
+
+timeouts:
+  claude_call_s: 120
+  compile_call_s: 300
+  synthesis_call_s: 600
+  total_run_s: 1800       # 30 min safety net
+  gap_analysis_min_remaining_s: 300
+
+claude_thinking:
+  craft_prompt: minimal
+  search_prompt: minimal
+  researcher: low
+  synthesis: medium
+  gap_analysis: low
+  summarize_history: minimal
+
+claude_api:
+  max_tokens: 8000
+  thinking:
+    craft_prompt: 500
+    search_prompt: 500
+    researcher: 2000
+    synthesis: 4000
+    gap_analysis: 2000
+    summarize_history: 500
+
+retries:
+  cli_timeout_retries: 1
+  claude_search_prompt: 1
+  claude_analysis: 1
+  claude_compile: 1
+  claude_synthesis: 1
+  researcher: 1
+  synthesis: 1
+
+claude_researcher_enabled: true
+scratchpad_model: [haiku]
+adversarial_critic_model: [haiku]
+
+sprt:
+  enabled: false    # single round — SPRT convergence not applicable
+
+retrieval_tools:
+  keyword: true
+  direct_read: true
+  semantic: false
+
+extensions:
+  scratchpad: false
+  adversarial_critic: false
+  sprt: false
+  iew_voting: false
+
+budgets:
+  claude_tokens: 0
+  gemini_api_usd: 0.0
+
+mid_run_quota:
+  enabled: false
+
+backend:
+  backend: api
+  # api_key and base_url come from env: ANTHROPIC_API_KEY / ANTHROPIC_FOUNDRY_API_KEY + ANTHROPIC_FOUNDRY_BASE_URL
+
+# TASK-0 D8 — verify_and_remediate disabled at quick depth (snappy lookups,
+# no remediation overhead).
+verify_and_remediate:
+  enabled: false

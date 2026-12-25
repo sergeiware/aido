@@ -1,0 +1,43 @@
+name: PR check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-check:
+    name: pr-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      UV_PYTHON: "3.11"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install uv
+        env:
+          UV_INSTALL_DIR: ${{ runner.temp }}/uv-bin
+          UV_NO_MODIFY_PATH: "1"
+        run: |
+          installer="$RUNNER_TEMP/uv-installer.sh"
+          curl -LsSf https://astral.sh/uv/0.13.8/install.sh -o "$installer"
+          sh "$installer"
+          echo "$UV_INSTALL_DIR" >> "$GITHUB_PATH"
+      - name: Install Python and dependencies
+        run: |
+          uv python install 3.11
+          uv sync --locked --extra dev --no-build-package numpy --no-build-package regex
+      - name: Check workflow runner safety
+        run: uv run --no-sync python scripts/check_workflow_runner_safety.py
+      - name: Check changed files and run selected tests
+        env:
+          PYTEST_WORKER_MEMORY_LIMIT_MB: "6144"
+        shell: bash
+        run: |
+          git diff --name-only -z --no-renames HEAD^1 HEAD -- |
+            uv run --no-sync python scripts/pr_check.py

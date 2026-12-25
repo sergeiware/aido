@@ -1,0 +1,142 @@
+# Backend options contract: RoutingBackend/APIBackend — run `aido config explain routing` to inspect.
+# v2 Thorough research — between normal and deep.
+# 2 loops with gap analysis, more sources than normal, fewer than deep.
+# ~15-25 min wall-clock. Good for topics that need depth but not exhaustive coverage.
+
+max_loops: 2
+mode: dual
+
+claude_researcher:
+  search_prompt_model: [opus, sonnet]
+  initial_queries: 4
+  search_model:
+    - gemini-3.1-pro-medium
+    - gemini-3.1-pro-low
+    - gemini-3-flash-high
+    - gemini-3-flash-medium
+    - gemini-3-flash-low
+  search_sources_per_round: 12
+  max_search_iterations: 6
+  analysis_model: [opus, sonnet]
+  compile_model: [opus, sonnet]
+
+gemini_researcher:
+  model:
+    - deep-research
+    - pro
+    - flash
+    - api:gemini-3.1-pro-high
+  internal_search_queries: 4
+  internal_gap_queries: 3
+  target_sources: 12
+  max_external_iterations: 2
+
+synthesis:
+  model: [opus, sonnet]
+  input_cap: 75000  # between normal (50K) and deep (100K)
+  summarize_model: [sonnet, haiku]
+  summarize_history_model: [sonnet, haiku]
+  convergence_threshold: 0.05
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 40000  # between normal (30K) and deep (50K)
+
+gap_analysis:
+  dual: true  # Claude + Gemini identify gaps independently, then merge
+
+context:
+  primary: 8000
+  secondary: 6000
+  history: 4000
+  max_history: 12000
+
+prompt_style:
+  craft_prompt: dual
+  craft_prompt_model: [sonnet, haiku]
+  detail_level: thorough
+  source_format: detailed
+  search_breadth: balanced
+  citation_mode: standard
+  synthesis_anchor: |
+    ## REPORT STYLE (hard anchor — do not override)
+    Write for a technical reader who has NOT read the source papers. For every key finding:
+    - Explain the concept or technique briefly before citing evidence for it
+    - Include WHY it matters for practical implementation, not just WHAT was found
+    - Connect findings to each other — show how they relate, conflict, or build on each other
+    Do NOT write a pure literature review. Write a practical technical guide backed by evidence.
+
+timeouts:
+  claude_call_s: 240  # between normal (120) and deep (300)
+  gemini_call_s: 1800  # deep-research primary — Interactions API can take 5-20 min
+  compile_call_s: 600
+  synthesis_call_s: 1200  # bumped from 900 — between normal (600) and deep (1800)
+  total_run_s: 5400  # 90 min safety net
+  gap_analysis_min_remaining_s: 600  # 10 min — between normal (6) and deep (15)
+
+claude_thinking:
+  craft_prompt: low
+  search_prompt: low
+  researcher: high
+  synthesis: high
+  gap_analysis: medium
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 2
+  claude_search_prompt: 1
+  claude_analysis: 1
+  claude_compile: 2
+  claude_synthesis: 2
+  researcher: 2
+  synthesis: 2
+
+# v2 enhancements (E1–E5, D7, D9–D10)
+claude_researcher_enabled: true
+scratchpad_model: [sonnet, haiku]
+adversarial_critic_model: [sonnet]
+
+sprt:
+  enabled: true
+  min_rounds: 1
+  min_new_findings: 2
+  consecutive_rounds: 2
+
+retrieval_tools:
+  keyword: true
+  direct_read: true
+  semantic: false
+
+extensions:
+  scratchpad: true
+  adversarial_critic: true  # on at thorough — Gemini Pro critic, low token cost
+  sprt: true
+  iew_voting: true
+
+budgets:
+  claude_tokens: 0
+  gemini_api_usd: 0.0
+
+mid_run_quota:
+  enabled: true
+  proximity_buffer_pct: 3.0
+  dedup_window_s: 30.0
+  nats_timeout_s: 35
+
+claude_api:
+  max_tokens: 16000
+  thinking:
+    craft_prompt: 2000
+    search_prompt: 1000
+    researcher: 8000
+    synthesis: 10000
+    gap_analysis: 6000
+    summarize_history: 1000
+
+citation_validation:
+  enabled: true
+  streaming: true
+  timeout_s: 600
+
+# TASK-0 D8 — Opus remediation at thorough+ tier; Sonnet fallback.
+verify_and_remediate:
+  enabled: true
+  model: [opus, sonnet]

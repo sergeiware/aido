@@ -1,0 +1,71 @@
+# Smoke test config — normal depth, locked models.
+# For A/B testing: use --craft brief vs --craft dual with this SAME config.
+# All models pinned to single choices. API-only for Gemini (no CLI variance).
+
+depth: normal
+max_loops: 1
+mode: dual
+
+claude_researcher:
+  search_prompt_model: [opus]
+  initial_queries: 2
+  search_model: [api:gemini-3-flash-medium]
+  search_sources_per_round: 8
+  max_search_iterations: 3
+  analysis_model: [opus]
+  compile_model: [opus]
+
+gemini_researcher:
+  model: [api:gemini-3-flash-medium]
+  internal_search_queries: 3
+  internal_gap_queries: 2
+  target_sources: 8
+  max_external_iterations: 1
+
+synthesis:
+  model: [opus]
+  input_cap: 50000
+  summarize_model: [sonnet]
+  summarize_history_model: [sonnet]
+  convergence_threshold: 0.05
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 30000
+
+context:
+  primary: 6000
+  secondary: 4000
+  history: 3000
+  max_history: 8000
+
+prompt_style:
+  craft_prompt: brief  # Override with --craft dual for B run
+  craft_prompt_model: [sonnet]
+  detail_level: standard
+  source_format: structured
+  search_breadth: balanced
+  citation_mode: standard
+
+timeouts:
+  claude_call_s: 120
+  gemini_call_s: 120
+  compile_call_s: 600
+  synthesis_call_s: 600
+  total_run_s: 3600
+  gap_analysis_min_remaining_s: 360
+
+claude_thinking:
+  craft_prompt: low
+  search_prompt: low
+  researcher: medium
+  synthesis: high
+  gap_analysis: medium
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 0
+  claude_search_prompt: 1
+  claude_analysis: 1
+  claude_compile: 1
+  claude_synthesis: 1
+  researcher: 1
+  synthesis: 1

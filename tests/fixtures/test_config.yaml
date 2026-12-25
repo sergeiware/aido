@@ -1,0 +1,66 @@
+# Test fixture config — stable values used by unit tests.
+# DO NOT CHANGE these values without updating tests that depend on them.
+
+# Skip preflight model-alias validation; LLM calls are mocked by the tests.
+skip_config_contract_check: true
+
+mode: dual
+
+claude_researcher:
+  search_prompt_model: [sonnet, opus]
+  initial_queries: 2
+  search_model: [gemini-3-flash-low, gemini-3-pro]
+  search_sources_per_round: 3
+  max_search_iterations: 2
+  analysis_model: [sonnet]
+  compile_model: [sonnet, opus]
+
+gemini_researcher:
+  model: [gemini-3-flash-low, gemini-3-pro]
+  internal_search_queries: 2
+  internal_gap_queries: 1
+  target_sources: 3
+  max_external_iterations: 1
+
+synthesis:
+  model: [sonnet]
+
+context:
+  primary: 2000
+  secondary: 1500
+  history: 1000
+  max_history: 3000
+
+prompt_style:
+  craft_prompt: standard
+  detail_level: brief
+  source_format: minimal
+  search_breadth: narrow
+  citation_mode: strict
+
+timeouts:
+  claude_call_s: 30
+  gemini_call_s: 30
+  total_run_s: 120
+
+retries:
+  cli_timeout_retries: 1
+  claude_craft_prompt: 0
+  claude_search_prompt: 0
+  claude_analysis: 0
+  claude_compile: 0
+  claude_synthesize_prompts: 0
+  claude_synthesis: 0
+  claude_gap_analysis: 0
+  claude_summarize_history: 0
+  researcher: 0
+  craft_prompt: 0
+  synthesis: 0
+
+# Disable v2 extensions in test fixture to keep existing tests simple.
+# Tests that specifically test v2 behavior set these up in their own state.
+extensions:
+  scratchpad: false
+  adversarial_critic: false
+  sprt: true
+  iew_voting: false

@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: public-visibility-gate
+        name: public visibility and denylist gate
+        entry: python3 -c "import sys; sys.path.insert(0, '.'); from scripts.check_public_export import main; sys.exit(main(['--public-tree', '.']))"
+        language: system
+        pass_filenames: false
+        stages: [pre-commit, pre-push]

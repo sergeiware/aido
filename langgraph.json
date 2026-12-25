@@ -1,0 +1,11 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "research": "./src/aido/graphs.py:build_research_graph",
+    "review": "./src/aido/graphs.py:build_review_graph",
+    "build": "./src/aido/graphs.py:build_build_graph",
+    "tests": "./src/aido/graphs.py:build_test_graph",
+    "implement": "./src/aido/graphs.py:build_implement_graph"
+  },
+  "env": ".env"
+}

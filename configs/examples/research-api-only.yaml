@@ -1,0 +1,103 @@
+# research-api-only.yaml — Claude-only research using direct API backend.
+#
+# When to use:
+#   - No Gemini CLI available (cloud/CI environments)
+#   - Gemini quota exhausted
+#   - Quick factual lookups where a single-strategist analysis is sufficient
+#   - Tasks where Gemini Deep Research isn't needed
+#
+# Usage:
+#   aido research "topic" --config configs/examples/research-api-only.yaml
+#
+# Expected runtime: ~5–15 minutes
+# Requires: ANTHROPIC_API_KEY or Vertex AI credentials (ANTHROPIC_VERTEX_PROJECT_ID)
+# Does NOT require Gemini CLI
+
+max_loops: 1
+mode: solo            # Claude only — no Gemini researcher
+
+claude_researcher:
+  search_prompt_model: [sonnet]         # Sonnet for cost efficiency in API mode
+  initial_queries: 2
+  search_model:
+    - gemini-3-flash-medium             # Gemini CLI still used for web search queries
+    - gemini-3-flash-low
+  search_sources_per_round: 6
+  max_search_iterations: 3
+  analysis_model: [opus, sonnet]        # Opus for analysis quality
+  compile_model: [opus, sonnet]
+
+# gemini_researcher is disabled in solo mode — omit or it's ignored
+
+synthesis:
+  model: [opus, sonnet]
+  input_cap: 40000
+  summarize_model: [haiku, sonnet]
+  summarize_history_model: [haiku]
+  convergence_threshold: 0.05
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 25000
+
+context:
+  primary: 5000
+  secondary: 3000
+  history: 2000
+  max_history: 6000
+
+prompt_style:
+  craft_prompt: solo                    # Single-strategist (no dual-strategist in solo mode)
+  detail_level: standard
+  source_format: structured
+  search_breadth: balanced
+  citation_mode: standard
+
+timeouts:
+  claude_call_s: 120
+  gemini_call_s: 60                     # Shorter — only used for search, not researcher
+  compile_call_s: 600
+  synthesis_call_s: 600
+  total_run_s: 2400                     # 40 min safety net
+  gap_analysis_min_remaining_s: 300
+
+claude_thinking:
+  craft_prompt: low
+  search_prompt: low
+  researcher: medium
+  synthesis: high
+  gap_analysis: medium
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 1
+  claude_search_prompt: 1
+  claude_analysis: 1
+  claude_compile: 1
+  claude_synthesis: 1
+  researcher: 2
+  synthesis: 1
+
+claude_researcher_enabled: true
+scratchpad_model: [haiku]
+adversarial_critic_model: [sonnet]
+
+sprt:
+  enabled: true
+  min_rounds: 1
+  min_new_findings: 2
+  consecutive_rounds: 2
+
+extensions:
+  scratchpad: true
+  adversarial_critic: false             # Off — cost-saving in API-only mode
+  sprt: true
+  iew_voting: true
+
+budgets:
+  claude_tokens: 500000                 # Cap at ~500K tokens to control API spend
+  gemini_api_usd: 0.0                   # No Gemini API budget needed in solo mode
+
+mid_run_quota:
+  enabled: false                        # No quota gate when using direct API
+  proximity_buffer_pct: 3.0
+  dedup_window_s: 30.0
+  nats_timeout_s: 35

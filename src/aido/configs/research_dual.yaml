@@ -1,0 +1,99 @@
+# Backend options contract: RoutingBackend/APIBackend — run `aido config explain routing` to inspect.
+# Dual research — fast dual-mode with lightweight models.
+# Use for focused lookups where you want both Claude and Gemini perspectives.
+# ~3-5 min wall-clock.
+
+max_loops: 1
+mode: dual
+
+claude_researcher:
+  search_prompt_model: [sonnet]
+  initial_queries: 2
+  search_model: [gemini-3-flash-medium, gemini-3-flash-low]
+  search_sources_per_round: 5
+  max_search_iterations: 2
+  analysis_model: [sonnet]
+  compile_model: [sonnet]
+
+gemini_researcher:
+  model: [deep-research, pro, flash, api:gemini-3.1-pro-high]
+  internal_search_queries: 1
+  internal_gap_queries: 0
+  target_sources: 5
+  max_external_iterations: 1
+
+synthesis:
+  model: [sonnet]
+
+context:
+  primary: 4000
+  secondary: 3000
+  history: 2000
+  max_history: 5000
+
+prompt_style:
+  craft_prompt: dual
+  detail_level: standard
+  source_format: minimal
+  search_breadth: narrow
+  citation_mode: minimal
+
+timeouts:
+  claude_call_s: 150
+  gemini_call_s: 150
+  total_run_s: 900  # 15 min safety net
+  gap_analysis_min_remaining_s: 180
+
+claude_thinking:
+  craft_prompt: low
+  search_prompt: low
+  researcher: low
+  synthesis: high
+  gap_analysis: low
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 1
+  claude_search_prompt: 1
+  claude_analysis: 1
+  claude_compile: 1
+  claude_synthesis: 1
+  researcher: 1
+  synthesis: 1
+
+# v2 enhancements (E1–E5, D7, D9–D10)
+claude_researcher_enabled: true  # quick: keep dual for focused lookups
+scratchpad_model: [haiku, sonnet]
+adversarial_critic_model: [haiku]
+
+sprt:
+  enabled: true
+  min_rounds: 1
+  min_new_findings: 2
+  consecutive_rounds: 2
+
+retrieval_tools:
+  keyword: true
+  direct_read: true
+  semantic: false
+
+extensions:
+  scratchpad: true
+  adversarial_critic: false  # off at quick — too brief to warrant adversarial rounds
+  sprt: true
+  iew_voting: true
+
+budgets:
+  claude_tokens: 0
+  gemini_api_usd: 0.0
+
+mid_run_quota:
+  enabled: true
+  proximity_buffer_pct: 3.0
+  dedup_window_s: 30.0
+  nats_timeout_s: 35
+
+# TASK-0 D8 — Sonnet remediation at normal-tier configs.
+verify_and_remediate:
+  enabled: true
+  model: [sonnet]

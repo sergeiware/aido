@@ -1,0 +1,4 @@
+# Default review config -- standard models and timeouts
+gemini_models: [gemini-3-flash-low, gemini-3-flash-medium]
+gemini_timeout_s: 120
+claude_timeout_s: 120

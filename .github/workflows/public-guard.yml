@@ -1,0 +1,17 @@
+name: Public Visibility Gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  public-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify public visibility tags and denylist
+        run: PYTHONPATH=. python3 scripts/check_public_export.py --public-tree .

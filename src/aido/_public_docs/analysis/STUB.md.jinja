@@ -1,0 +1,55 @@
+---
+title: {{ title | default("[Analysis Title]") }}
+category: analysis
+tags: [analysis]
+status: stub
+source: "{{ source | default("aido-stub") }}"
+template_version: "analysis-1.0.0"
+---
+
+# {{ title | default("[Analysis Title]") }}
+
+**Status:** stub
+
+**Created:** {{ date | default("YYYY-MM-DD") }}
+
+<!-- doc:region name="overview" kind="replaceable" -->
+
+## Overview
+
+[What this analysis covers and the question it answers.]
+
+<!-- /doc:region name="overview" -->
+
+<!-- doc:region name="context" kind="replaceable" -->
+
+## Context
+
+[Background/situation motivating the analysis.]
+
+<!-- /doc:region name="context" -->
+
+<!-- doc:region name="options" kind="replaceable" -->
+
+## Options
+
+[Options considered, each with pros/cons.]
+
+<!-- /doc:region name="options" -->
+
+<!-- doc:region name="recommendation" kind="replaceable" -->
+
+## Recommendation
+
+[Recommended option and why.]
+
+<!-- /doc:region name="recommendation" -->
+
+<!-- doc:region name="revision_log" kind="append_only" -->
+
+## Revision Log
+
+| Date | Change | Notes |
+|------|--------|-------|
+
+<!-- /doc:region name="revision_log" -->

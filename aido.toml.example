@@ -1,0 +1,43 @@
+# aido.toml — project configuration for the Aido AI orchestrator
+# Copy this file to your project root as `aido.toml` and customize.
+# Run `aido init` to generate automatically.
+
+[project]
+name = "My Project"
+
+[git]
+dev_branch = "main"
+feature_branch_prefix = "feature/"
+
+[build]
+# Commands to build your project (used by verify nodes)
+build = ["cargo build --workspace"]
+# Commands to run tests
+test = ["cargo test --workspace"]
+# Lint commands (optional)
+lint = ["cargo clippy --workspace"]
+
+[paths]
+# Source code directories
+source = ["src/"]
+# Documentation directory
+docs = "docs/"
+# Config presets directory
+config = "configs/"
+
+[research]
+# Where research reports are saved
+output_dir = "docs/research/"
+# Default depth for `aido research`
+default_depth = "normal"
+
+# Local configuration for existing installations
+# Copy configs/examples/aido-config.yaml to an untracked .aido/config.yaml in
+# your projects directory or repository. Set machine_profiles and optional
+# machine_host_aliases there, using subscription and metered-api as profile keys.
+# Set AIDO_MACHINE_ID in your local environment, or set AIDO_MACHINE_ID_FILE to
+# the path of a local marker. AIDO_PROJECT_ROOT takes precedence over PROJECTS_DIR.
+# Keep credentials and private endpoints in your local environment. See
+# .env.example for AI_PROVIDER_CODEX, Azure settings, and optional OAuth and
+# citation settings. Doppler accepts DOPPLER_PROJECT and DOPPLER_CONFIG, or
+# doppler_project and doppler_config in the same local YAML configuration.

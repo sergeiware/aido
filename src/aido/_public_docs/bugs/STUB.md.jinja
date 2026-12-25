@@ -1,0 +1,61 @@
+---
+title: {{ title | default("[Bug Title]") }}
+category: bug
+tags: [bug]
+status: stub
+source: "{{ source | default("aido-stub") }}"
+template_version: "bug-1.0.0"
+{%- if task %}
+task: {{ task }}
+{%- endif %}
+{%- if jira %}
+jira: {{ jira }}
+{%- endif %}
+---
+
+# {{ title | default("[Bug Title]") }}
+
+**Status:** stub
+
+**Created:** {{ date | default("YYYY-MM-DD") }}
+
+<!-- doc:region name="summary" kind="replaceable" -->
+
+## Summary
+
+[One-paragraph summary of the bug + user-visible impact.]
+
+<!-- /doc:region name="summary" -->
+
+<!-- doc:region name="reproduction" kind="replaceable" -->
+
+## Reproduction
+
+[Minimal steps to reproduce.]
+
+<!-- /doc:region name="reproduction" -->
+
+<!-- doc:region name="root_cause" kind="replaceable" -->
+
+## Root Cause
+
+(filled after investigation)
+
+<!-- /doc:region name="root_cause" -->
+
+<!-- doc:region name="fix_log" kind="append_only" -->
+
+## Fix Log
+
+| Date | Commit | Notes |
+|------|--------|-------|
+
+<!-- /doc:region name="fix_log" -->
+
+<!-- doc:region name="appendix_evidence" kind="immutable" -->
+
+## Appendix: Evidence
+
+[Stack traces, logs, screenshots, repro session transcript — frozen.]
+
+<!-- /doc:region name="appendix_evidence" -->

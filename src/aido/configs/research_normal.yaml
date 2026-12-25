@@ -1,0 +1,121 @@
+# Backend options contract: RoutingBackend/APIBackend — run `aido config explain routing` to inspect.
+# v2 Default research — balanced, reliable.
+# Good for most research tasks. ~5-10 min wall-clock.
+# v2 additions: brief prompt crafting, standard citations, 50K synthesis cap.
+
+max_loops: 1
+mode: dual
+
+claude_researcher:
+  search_prompt_model: [opus, sonnet]
+  initial_queries: 2
+  search_model:
+    - gemini-3-flash-high
+    - gemini-3-flash-medium
+    - gemini-3-flash-low
+  search_sources_per_round: 8
+  max_search_iterations: 3
+  analysis_model: [opus, sonnet]
+  compile_model: [opus, sonnet]
+
+gemini_researcher:
+  model:
+    - deep-research
+    - pro
+    - flash
+    - api:gemini-3.1-pro-high
+  internal_search_queries: 3
+  internal_gap_queries: 2
+  target_sources: 8
+  max_external_iterations: 1
+
+synthesis:
+  model: [opus, sonnet]
+  input_cap: 50000  # v2: graduated cap — summarize older sections above this
+  summarize_model: [haiku, sonnet]
+  summarize_history_model: [haiku, sonnet]
+  convergence_threshold: 0.05
+  size_regression_threshold: 0.5
+  gap_analysis_input_cap: 30000
+
+context:
+  primary: 6000
+  secondary: 4000
+  history: 3000
+  max_history: 8000
+
+prompt_style:
+  craft_prompt: dual  # dual-strategist for multi-round research
+  detail_level: standard
+  source_format: structured
+  search_breadth: balanced
+  citation_mode: standard
+  synthesis_anchor: |
+    ## REPORT STYLE (hard anchor — do not override)
+    Write for a technical reader who has NOT read the source papers. For every key finding:
+    - Explain the concept or technique briefly before citing evidence for it
+    - Include WHY it matters for practical implementation, not just WHAT was found
+    - Connect findings to each other — show how they relate, conflict, or build on each other
+    Do NOT write a pure literature review. Write a practical technical guide backed by evidence.
+
+timeouts:
+  claude_call_s: 120
+  gemini_call_s: 180  # bumped from 120s — stdin fix resolved CLI hangs; give 3-flash-medium headroom
+  compile_call_s: 600  # compile phase needs more time than other Claude calls
+  synthesis_call_s: 600  # synthesis merges large reports — needs more than claude_call_s
+  total_run_s: 3600  # 60 min safety net — gap_analysis_min_remaining_s is the primary time control
+  gap_analysis_min_remaining_s: 360  # 6 min — enough for synthesis + commit
+
+claude_thinking:
+  craft_prompt: low
+  search_prompt: low
+  researcher: medium
+  synthesis: high
+  gap_analysis: medium
+  summarize_history: low
+
+retries:
+  cli_timeout_retries: 1
+  claude_search_prompt: 1
+  claude_analysis: 1
+  claude_compile: 1
+  claude_synthesis: 1
+  researcher: 2
+  synthesis: 1
+
+# v2 enhancements (E1–E5, D7, D9–D10)
+claude_researcher_enabled: true  # D7: standard tier keeps Claude; set false for Gemini-only
+scratchpad_model: [haiku, sonnet]
+adversarial_critic_model: [sonnet]
+
+sprt:
+  enabled: true
+  min_rounds: 1
+  min_new_findings: 2
+  consecutive_rounds: 2
+
+retrieval_tools:
+  keyword: true
+  direct_read: true
+  semantic: false
+
+extensions:
+  scratchpad: true
+  adversarial_critic: false  # off by default — costs tokens; enable at thorough/deep
+  sprt: true
+  iew_voting: true
+
+budgets:
+  claude_tokens: 0       # 0 = uncapped
+  gemini_api_usd: 0.0    # 0.0 = uncapped
+
+mid_run_quota:
+  enabled: true
+  proximity_buffer_pct: 3.0
+  dedup_window_s: 30.0
+  nats_timeout_s: 35
+
+# TASK-0 D8 — Sonnet remediation at normal-tier configs.
+verify_and_remediate:
+  enabled: true
+  model: [sonnet]

@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "actor", "success", "refusal_reason", "findings", "unclassified", "taxonomy_version"],
+  "properties": {
+    "schema_version": {"const": "aido-actor-result/1"},
+    "actor": {"enum": ["fixer", "auditor"]},
+    "success": {"type": "boolean"},
+    "refusal_reason": {"type": ["string", "null"]},
+    "findings": {"type": "array"},
+    "unclassified": {"type": "boolean"},
+    "taxonomy_version": {"const": "1.0.0"}
+  }
+}

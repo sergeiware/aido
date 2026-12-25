@@ -1,0 +1,18 @@
+---
+title: {{ title | default("[Document Title]") }}
+category: spec
+status: stub
+source: "{{ source | default("aido-stub") }}"
+---
+
+# {{ title | default("[Document Title]") }}
+
+**Status:** stub
+
+**Created:** {{ date | default("YYYY-MM-DD") }}
+
+<!-- doc:region name="body" kind="replaceable" -->
+
+(content will populate this region)
+
+<!-- /doc:region name="body" -->

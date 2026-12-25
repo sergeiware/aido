@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.11"
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2; https://github.com/actions/checkout/tree/v4.2.2
+      - name: Install uv
+        env:
+          UV_INSTALL_DIR: ${{ runner.temp }}/uv-bin
+          UV_NO_MODIFY_PATH: "1"
+        run: |
+          installer="$RUNNER_TEMP/uv-installer.sh"
+          curl -LsSf https://astral.sh/uv/0.13.8/install.sh -o "$installer"
+          sh "$installer"
+          echo "$UV_INSTALL_DIR" >> "$GITHUB_PATH"
+      - name: Install Python 3.11 via uv
+        run: uv python install 3.11
+      - name: Install dependencies
+        run: uv sync --locked --extra dev --no-build-package numpy --no-build-package regex
+      - name: Check workflow runner safety
+        run: uv run --no-sync python scripts/check_workflow_runner_safety.py
+      - name: Lint
+        run: uv run --no-sync ruff check src tests
+      - name: Format check
+        run: uv run --no-sync ruff format --check src tests
+      - name: Test with coverage
+        # --tb=native: pytest's own formatter crashes (INTERNALERROR) on a frame whose
+        # tb_lineno is None, which CPython 3.11+ produces for an exception raised at an
+        # instruction with no line entry, and the failing test's name is lost.
+        # The stdlib formatter handles None, so a failure stays readable.
+        env:
+          # pytest_memory_guard caps virtual address space (RLIMIT_AS), not RSS, at a
+          # 2 GiB default sized for one xdist worker. This serial run with coverage
+          # starts at ~1.8 GB of address space and peaks at ~4.3 GB (RSS ~0.76 GB,
+          # measured 2026-10-15), so at 2 GiB allocations fail at random points and
+          # surface as the INTERNALERROR above. The runner's
+          # 8 GB slice is the real memory bound; this keeps the guard below it.
+          PYTEST_WORKER_MEMORY_LIMIT_MB: "6144"
+        run: uv run --no-sync pytest --cov=. --cov-report=xml -q --tb=native
+      - name: Dependency vulnerability audit (OSV)
+        run: uv run --no-sync python scripts/audit_deps.py
+      - name: Upload coverage to Codecov
+        if: github.event_name == 'push'
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5; https://github.com/codecov/codecov-action/tree/v5.5.5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage.xml
+      - name: Capture diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          diagnostics="${{ runner.temp }}/ci-diagnostics.txt"
+          {
+            git status --short
+            git rev-parse HEAD
+            uv --version
+          } > "$diagnostics"
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ci-diagnostics
+          path: ${{ runner.temp }}/ci-diagnostics.txt
+          retention-days: 7
+          if-no-files-found: warn
+
+  package-artifact-check:
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.11"
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2; https://github.com/actions/checkout/tree/v4.2.2
+      - name: Install uv
+        env:
+          UV_INSTALL_DIR: ${{ runner.temp }}/uv-bin
+          UV_NO_MODIFY_PATH: "1"
+        run: |
+          installer="$RUNNER_TEMP/uv-installer.sh"
+          curl -LsSf https://astral.sh/uv/0.13.8/install.sh -o "$installer"
+          sh "$installer"
+          echo "$UV_INSTALL_DIR" >> "$GITHUB_PATH"
+      - name: Install Python 3.11 via uv
+        run: uv python install 3.11
+
+      - name: Install artifact-check dependencies
+        run: |
+          uv venv "${{ runner.temp }}/artifact-check-venv"
+          echo "VIRTUAL_ENV=${{ runner.temp }}/artifact-check-venv" >> "$GITHUB_ENV"
+          echo "${{ runner.temp }}/artifact-check-venv/bin" >> "$GITHUB_PATH"
+          uv pip install --python "${{ runner.temp }}/artifact-check-venv" pytest pyyaml
+
+      - name: Install aido command without runtime dependency resolution
+        run: uv pip install --python "${{ runner.temp }}/artifact-check-venv" --no-deps .
+
+      - name: Build and verify wheel and sdist resources
+        run: pytest -q tests/test_package_artifact_isolation.py
