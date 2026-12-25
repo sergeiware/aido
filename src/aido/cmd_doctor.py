@@ -136,13 +136,10 @@ def _print_backend_config() -> None:
 
 
 def _print_beads_publication_health() -> list[str]:
-    """Report whether the Beads store can be published (TASK-0, TASK-0 T-02).
+    """Report optional Beads store publication health when ``.beads/`` is present.
 
-    Returns the problem list so the caller can reflect it in the exit status. The
-    git-tracked ``.beads/issues.jsonl`` mirror is retired: the store on the shared
-    Dolt server is the system of record and ``scripts/bd_dolt_publish.py``
-    (ai-harness) is the publication path, so an export key left on or a
-    half-reverted untracking is the fault now — not a missing export.
+    Returns the problem list so the caller can reflect it in the exit status. Skips
+    cleanly when the checkout does not use Beads.
     """
     from pathlib import Path
 

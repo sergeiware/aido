@@ -57,7 +57,7 @@ class PlatformSettings:
 
     module: str | None = None
     env_prefix: str = "AIDO_PLATFORM"
-    retention_entry_point_group: str = "ai_core.retention_adapters.projection"
+    retention_entry_point_group: str = "aido.retention_adapters.projection"
 
 
 def load_platform_settings(start: Path | None = None) -> PlatformSettings:

@@ -73,3 +73,13 @@ def test_workflow_runner_safety_checks_reusable_workflow_call(tmp_path: Path):
     )
     errors = check_workflow_runner_safety.check_workflow(wf)
     assert errors
+
+
+def test_write_dsn_to_bashrc_shell_quotes_special_characters(tmp_path: Path, monkeypatch):
+    from aido import db_setup
+
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    dsn = "postgresql+psycopg://u:p$HOME`id`@localhost:5432/aido"
+    db_setup._write_dsn_to_bashrc(dsn)
+    line = (tmp_path / ".bashrc").read_text(encoding="utf-8").strip()
+    assert line == f"export AIDO_DB_DSN='{dsn}'"

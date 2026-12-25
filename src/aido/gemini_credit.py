@@ -18,7 +18,7 @@ effect on the next call with no restart. Its path is ``AIDO_GEMINI_CREDIT_CONFIG
     input_usd_per_mtok: 2.5
     output_usd_per_mtok: 15.0
     ledger_path: ~/.local/state/aido/gemini-credit-ledger.jsonl
-    alert_command: [git-inbox, send, --to, "<chief>", --re, "Gemini credit floor", --body, "{message}"]
+    alert_command: ["/path/to/notify.sh", "{message}"]
 
 The estimate drifts from Google's billing, so a top-up or a periodic check against the
 billing page means updating ``total_usd`` and ``as_of``. A Budget API reconcile is tracked

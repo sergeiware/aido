@@ -189,7 +189,7 @@ def test_validate_contract_cli_rejects_unknown_protocol(
     assert result.returncode != 0
     assert "unsupported contract-validation protocol" in result.stderr
     assert "aido-contract-validation/2" in result.stderr
-    assert "/install-harness" in result.stderr
+    assert "upgrade aido" in result.stderr
 
 
 def test_validate_contract_cli_rejects_missing_worktree(validator_layout) -> None:

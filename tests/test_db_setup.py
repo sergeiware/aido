@@ -78,7 +78,7 @@ class TestWriteDsnToBashrc:
         bashrc = tmp_path / ".bashrc"
         with patch("pathlib.Path.home", return_value=tmp_path):
             _write_dsn_to_bashrc("postgresql+psycopg://aido@localhost/aido")
-        assert 'AIDO_DB_DSN="postgresql+psycopg://aido@localhost/aido"' in bashrc.read_text()
+        assert "export AIDO_DB_DSN=postgresql+psycopg://aido@localhost/aido" in bashrc.read_text()
 
     def test_appends_to_existing_bashrc(self, tmp_path):
         bashrc = tmp_path / ".bashrc"
@@ -87,7 +87,7 @@ class TestWriteDsnToBashrc:
             _write_dsn_to_bashrc("postgresql+psycopg://aido@localhost/aido")
         content = bashrc.read_text()
         assert "PATH" in content
-        assert 'AIDO_DB_DSN="postgresql+psycopg://aido@localhost/aido"' in content
+        assert "export AIDO_DB_DSN=postgresql+psycopg://aido@localhost/aido" in content
 
     def test_updates_existing_dsn_line(self, tmp_path):
         bashrc = tmp_path / ".bashrc"
@@ -96,7 +96,7 @@ class TestWriteDsnToBashrc:
             _write_dsn_to_bashrc("postgresql+psycopg://aido@localhost/aido")
         content = bashrc.read_text()
         assert "old" not in content
-        assert 'AIDO_DB_DSN="postgresql+psycopg://aido@localhost/aido"' in content
+        assert "export AIDO_DB_DSN=postgresql+psycopg://aido@localhost/aido" in content
         # Must not duplicate
         assert content.count("AIDO_DB_DSN") == 1
 

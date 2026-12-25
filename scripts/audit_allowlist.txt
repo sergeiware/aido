@@ -1,23 +1,6 @@
 # OSV audit allowlist — acknowledged / unfixable advisory IDs (one per line).
 # Findings whose OSV/GHSA id appears here are reported as "waived" and never fail
-# the audit gate. Add an id ONLY with a tracked justification (roadmap task).
+# the audit gate. Add an id ONLY with a tracked justification.
 # Re-review periodically; remove an entry once a patched version is installed.
 #
-# Managed by scripts/audit_deps.py. Rationale: CLAUDE.md > Package Management.
-
-# starlette==1.0.1 (HIGH x2, MEDIUM, LOW) — all four patched lines require
-# starlette>=1.1 (GHSA-82w8-qh3p-5jfq, GHSA-wqp7-x3pw-xc5r,
-# GHSA-x746-7m8f-x49c) or >=1.3 (GHSA-jp82-jpqv-5vv3), but the platform package's pyproject.toml
-# deliberately caps `starlette>=1.0,<1.1` (unbounded fastapi previously
-# resolved fastapi 0.139 + starlette 1.3.1, whose Router internals broke
-# `include_router` — all routes silently dropped, caught by
-# tests/infra/test_fastapi_routing_integrity.py). aido depends on the platform package in-process
-# (editable), so this cap controls aido's resolvable starlette range too. Widening it
-# is tracked in the platform package (worth revisiting given it now
-# blocks aido's `make audit` gate). Filed/investigated TASK-0, 2026-07-22.
-# RE-CHECK when fastapi/starlette is widened with a green suite in the platform package:
-#   `uv lock --upgrade-package starlette`, run `make audit`, then DELETE these 4 lines.
-GHSA-82w8-qh3p-5jfq
-GHSA-wqp7-x3pw-xc5r
-GHSA-x746-7m8f-x49c
-GHSA-jp82-jpqv-5vv3
+# Managed by scripts/audit_deps.py.

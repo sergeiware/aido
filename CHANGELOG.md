@@ -19,7 +19,7 @@ Notable user-visible changes are recorded here, following [Keep a Changelog](htt
 
 ### Known limitations
 
-- Research presets, citation tooling, and editor assets are incomplete in wheel builds.
+- Wheel builds include the research presets, citation validator, and pre-built editor static assets; video extras remain optional.
 - Substrate provisioning and live analyzer storage still require an optional external integration.
 - Metered backend authorization and the full development environment still depend on machine-specific setup.
 - Complete standalone model workflows and production database setup have not been verified.

@@ -341,7 +341,7 @@ def test_platform_settings_are_read_at_call_time(layout, monkeypatch):
     settings = load_platform_settings()
     assert settings.module is None
     assert settings.env_prefix == "AIDO_PLATFORM"
-    assert settings.retention_entry_point_group == "ai_core.retention_adapters.projection"
+    assert settings.retention_entry_point_group == "aido.retention_adapters.projection"
     assert platform_env("DATABASE_URL") == "default-target"
     with pytest.raises(
         MissingPlatformError,

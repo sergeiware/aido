@@ -16,6 +16,7 @@ Migrate flow:
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -122,7 +123,7 @@ def _write_dsn_to_bashrc(dsn: str) -> None:
     """Write or update AIDO_DB_DSN in ~/.bashrc (idempotent)."""
     bashrc = Path.home() / ".bashrc"
     marker = "AIDO_DB_DSN="
-    new_line = f'export AIDO_DB_DSN="{dsn}"'
+    new_line = f"export AIDO_DB_DSN={shlex.quote(dsn)}"
 
     if bashrc.exists():
         content = bashrc.read_text(encoding="utf-8")

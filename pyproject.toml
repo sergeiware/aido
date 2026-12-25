@@ -100,6 +100,8 @@ Repository = "https://github.com/sergeiware/aido"
 # helps within aido's own process, e.g. its test suite). Name/version/module
 # path must match aido.substrate_domains._register_loop_distilled_projection's
 # LOOP_DISTILLED_PROJECTION_ID/_VERSION and aido.loop_retention.distilled_projection.
+[project.entry-points."aido.retention_adapters.projection"]
+"aido.loop.distilled_projection@1.0.0" = "aido.loop_retention:distilled_projection"
 
 [tool.setuptools.packages.find]
 where = ["src"]

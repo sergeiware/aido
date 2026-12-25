@@ -20,7 +20,7 @@ cd aido
 uv sync
 ```
 
-The source checkout also supplies resources that are currently missing from built wheels.
+The source checkout is recommended for development and running the test suite.
 
 ## First run, offline
 
@@ -77,7 +77,7 @@ deep_research_usd: 5.0    # estimated cost of one deep-research call
 input_usd_per_mtok: 2.5   # token rates for other calls
 output_usd_per_mtok: 15.0
 ledger_path: ~/.config/aido/gemini-credit.jsonl
-alert_command: ["git-inbox", "send", "--to", "someone@host", "--re", "gemini credit floor", "--body", "{message}"]
+alert_command: ["/path/to/notify.sh", "{message}"]
 ```
 
 The route opens while `total_usd` minus recorded spend minus `reserve_usd` stays at or above `floor_usd`. When it closes, `alert_command` runs once per crossing, with `{message}` replaced by a one-line report. Costs are estimates from the configured rates, so the ledger drifts from the real bill: re-set `total_usd` and `as_of` from your billing page when you top up or reconcile.
@@ -133,16 +133,16 @@ The installed checker must pass explicit roots from its verified installer recor
 and compare the reported roots and digest with that record. For local invocation,
 `--platform-root` defaults to `AIDO_PLATFORM_ROOT` with the default prefix.
 Protocol `/1` and all other unsupported protocols are refused.
-Run `/install-harness` on the machine to refresh its installation.
+Update your `aido` installation so the caller and CLI use the same protocol version.
 
 ## Project status and known limitations
 
 The project is alpha and is being prepared for its first public release. Interfaces and packaging may change.
 
 - Clean wheel installation and offline CLI operation have been verified on Linux with Python 3.14. Other supported Python versions have not yet received the same standalone-install proof.
-- Wheel and source installs provide the research presets and citation validator. Use `aido research --config PATH` or `AIDO_RESEARCH_CONFIG` to supply your own preset.
+- Wheel and source installs both provide the research presets, citation validator, and bundled editor static assets (when built before packaging). Use `aido research --config PATH` or `AIDO_RESEARCH_CONFIG` to supply your own preset.
 - A configured platform integration package is required for shared substrate registration, retention and write-refusal checks, and live analyzer storage and cross-run analysis.
-- The web editor's built assets are not in the wheel. Video extras and complete model-backed research runs were not covered by the standalone proof.
+- Video extras and complete model-backed research runs were not covered by the standalone proof.
 - The repair mode of `aido doctor` assumes an editable installation.
 
 ### Standalone PostgreSQL
@@ -163,7 +163,7 @@ the settings when a feature uses the integration.
 | --- | --- | --- |
 | `platform.module` | `null` | Importable package name such as `example_platform`. Leave it unset to disable package loading. |
 | `platform.env_prefix` | `AIDO_PLATFORM` | Prefix for deployment environment variables. |
-| `platform.retention_entry_point_group` | `ai_core.retention_adapters.projection` | Discovery group for the platform's retention adapter loader. |
+| `platform.retention_entry_point_group` | `aido.retention_adapters.projection` | Discovery group for the platform's retention adapter loader. |
 
 Set the applicable environment variables locally. If you change the prefix, use
 the same suffixes with your configured prefix.
@@ -180,7 +180,7 @@ the same suffixes with your configured prefix.
 Install and configure the platform package, run `aido db bootstrap`, then run
 `aido db migrate`. To select REST usage forwarding explicitly, set
 `AIDO_USAGE_BACKEND=platform`. The platform's retention loader must read the static
-`ai_core.retention_adapters.projection` entry-point group to discover aido's adapter
+`aido.retention_adapters.projection` entry-point group to discover aido's adapter
 in another process. Set the loader's group to that value when using aido.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [CHANGELOG.md](CHANGELOG.md).

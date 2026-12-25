@@ -36,7 +36,7 @@ def _parse_codex_output(output: str) -> _run_cli_turn._ParsedCLIOutput:
 
 
 class _CodexCLIBackend:
-    """Run the fleet Codex wrapper under dispatcher-owned authorization."""
+    """Run the configured Codex CLI wrapper under dispatcher-owned authorization."""
 
     @property
     def capabilities(self):
@@ -106,8 +106,8 @@ class _CodexCLIBackend:
             return probe
         if "--output-schema" not in f"{probe.content}\n{probe.error or ''}":
             raise RuntimeError(
-                "Installed cx lacks --output-schema passthrough; "
-                "install the current ai-harness wrapper before using structured output."
+                "Configured Codex CLI wrapper lacks --output-schema passthrough; "
+                "upgrade the wrapper before using structured output."
             )
         with NamedTemporaryFile(mode="w", suffix=".json", encoding="utf-8") as schema_file:
             json.dump(request.output_schema, schema_file)

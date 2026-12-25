@@ -31,7 +31,7 @@ def _validation_protocol(value: str) -> str:
     if value != _VALIDATION_PROTOCOL:
         raise argparse.ArgumentTypeError(
             "unsupported contract-validation protocol; "
-            f"supported protocol is {_VALIDATION_PROTOCOL}; run /install-harness on this machine"
+            f"supported protocol is {_VALIDATION_PROTOCOL}; upgrade aido to a matching version"
         )
     return value
 
