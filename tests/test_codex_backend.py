@@ -98,7 +98,7 @@ def test_codex_adapter_rejects_a_missing_role_profile_before_running(
         lambda **kwargs: pytest.fail(f"cx should not run: {kwargs['command']!r}"),
     )
 
-    with pytest.raises(RuntimeError, match=r"review\.config\.toml.*install\.sh"):
+    with pytest.raises(RuntimeError, match=r"review\.config\.toml.*role profile"):
         _CodexCLIBackend()._invoke(_turn(TurnRequest("prompt", "codex:review")))
 
 
@@ -186,7 +186,7 @@ def test_codex_adapter_rejects_schema_when_cx_lacks_passthrough(
     monkeypatch.setattr(_run_cli_turn, "_run_cli_turn", fake_run)
     monkeypatch.setattr("aido.cli_backends._require_aido_project_root", lambda: "/project")
 
-    with pytest.raises(RuntimeError, match="TASK-0"):
+    with pytest.raises(RuntimeError, match=r"--output-schema passthrough"):
         _CodexCLIBackend()._invoke(_turn(request))
 
     assert commands == [[str(cx_path()), "--help"]]

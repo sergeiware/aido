@@ -108,11 +108,10 @@ def test_absent_conventional_source_returns_package_and_triggers_notice(
     # resolve the lock from the real installed package rather than through that indirection.
     import aido
 
-    lock = json.loads(
-        (Path(aido.__file__).parent / "_bundled_docs" / "canonical-vendor-lock.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    bundled_lock = Path(aido.__file__).parent / "_bundled_docs" / "canonical-vendor-lock.json"
+    if not bundled_lock.is_file():
+        bundled_lock = Path(aido.__file__).parent / "_public_docs" / "public-resources.json"
+    lock = json.loads(bundled_lock.read_text(encoding="utf-8"))
     assert events == [
         (
             ("canonical_resource_package_fallback",),

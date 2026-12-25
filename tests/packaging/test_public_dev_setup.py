@@ -64,6 +64,8 @@ def test_direnv_loads_explicit_environment_and_defaults_tracing_off(tmp_path, co
     direnv = shutil.which("direnv")
     if direnv is None:
         pytest.skip("direnv is not installed")
+    if not (ROOT / ".envrc").is_file():
+        pytest.skip(".envrc is not included in the public distribution")
 
     (tmp_path / ".envrc").write_text((ROOT / ".envrc").read_text())
     if configured:

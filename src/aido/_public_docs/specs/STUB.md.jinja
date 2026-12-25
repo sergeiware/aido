@@ -1,5 +1,5 @@
 ---
-title: {{ title | default("[Document Title]") }}
+title: {{ title | default("[Document Title]") | tojson }}
 category: spec
 status: stub
 source: "{{ source | default("aido-stub") }}"

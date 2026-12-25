@@ -144,6 +144,7 @@ The project is alpha and is being prepared for its first public release. Interfa
 - A configured platform integration package is required for shared substrate registration, retention and write-refusal checks, and live analyzer storage and cross-run analysis.
 - Video extras and complete model-backed research runs were not covered by the standalone proof.
 - The repair mode of `aido doctor` assumes an editable installation.
+- `orjson==3.13.0` (pulled in transitively by `langgraph` and `langsmith`) has three unpatched upstream advisories (`GHSA-8w9h-qcf8-jg86`, `GHSA-gxwc-9pfr-x84p`, `GHSA-x24x-6cph-g679`) with no newer PyPI release yet; they are waived in `scripts/audit_allowlist.txt` with a re-check date of 2027-01-15.
 
 ### Standalone PostgreSQL
 

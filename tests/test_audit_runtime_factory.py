@@ -473,6 +473,10 @@ def test_resume_rejects_stale_attenuation_before_lease(tmp_path: Path, monkeypat
 def test_resume_composition_root_constructs_transport_from_frozen_evidence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    import importlib.util
+
+    if importlib.util.find_spec("aido.cx_audit_transport") is None:
+        pytest.skip("aido.cx_audit_transport is not included in the public distribution")
     manifest = _manifest(tmp_path)
     constructed: list[dict[str, object]] = []
     transport = _Transport()
@@ -499,6 +503,33 @@ def test_resume_composition_root_constructs_transport_from_frozen_evidence(
             "max_tokens_per_turn": 12,
         }
     ]
+
+
+def test_resume_without_transport_or_default_module_raises_clear_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import builtins
+
+    manifest = _manifest(tmp_path)
+    monkeypatch.setattr("aido.audit_runtime_factory.load_manifest", lambda _: manifest)
+    real_import = builtins.__import__
+
+    def _block_cx_transport(name, *args, **kwargs):
+        if name == "aido.cx_audit_transport":
+            raise ImportError("no module named aido.cx_audit_transport")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", _block_cx_transport)
+    with pytest.raises(AuditRuntimeFactoryError, match="No default audit transport is installed"):
+        load_runtime_for_resume(
+            manifest.run_id,
+            checkpointer=type(
+                "Checkpointer", (), {"is_durable": True, "get_tuple": lambda *_: None}
+            )(),
+            evidence_provider=lambda _: _evidence(),
+            lease_manager=FileWorktreeLeaseManager(tmp_path / "leases"),
+            authority_validator=lambda _authority, **_: {},
+        )
 
 
 def test_reconstruction_releases_lease_on_typed_binding_failure(tmp_path: Path) -> None:

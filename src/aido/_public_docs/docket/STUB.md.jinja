@@ -1,18 +1,40 @@
 ---
-title: {{ title | default("[Document Title]") }}
+title: {{ title | default("Docket", true) | tojson }}
 category: docket
+tags: [docket, review-queue, autonomous-batch]
 status: stub
-source: "{{ source | default("aido-stub") }}"
+source: "{{ source | default("aido-stub", true) }}"
+template_version: "docket-1.0.0"
 ---
 
-# {{ title | default("[Document Title]") }}
+# {{ title | default("Docket", true) }}
 
 **Status:** stub
 
-**Created:** {{ date | default("YYYY-MM-DD") }}
+**Created:** {{ date | default("YYYY-MM-DD", true) }}
 
-<!-- doc:region name="body" kind="replaceable" -->
+<!-- doc:region name="review_queue" kind="replaceable" -->
 
-(content will populate this region)
+## Review Queue
 
-<!-- /doc:region name="body" -->
+(none yet)
+
+<!-- /doc:region name="review_queue" -->
+
+<!-- doc:region name="autonomous_batch" kind="replaceable" -->
+
+## Autonomous Batch
+
+(none yet)
+
+<!-- /doc:region name="autonomous_batch" -->
+
+<!-- doc:region name="provenance_log" kind="append_only" -->
+
+## Provenance Log
+
+| Date | Change | Source / notes |
+|------|--------|----------------|
+| {{ date | default("YYYY-MM-DD", true) }} | Created | Generated from docket stub |
+
+<!-- /doc:region name="provenance_log" -->

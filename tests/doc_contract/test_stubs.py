@@ -238,6 +238,10 @@ def test_find_stub_template_invalid_kind_raises_unknown_doc_kind(tmp_path):
 
 def test_bundled_resources_match_their_locked_ai_harness_blobs():
     """Runtime package fallbacks remain exact copies of the locked canonical source."""
+    import importlib.util
+
+    if importlib.util.find_spec("aido._bundled_docs") is None:
+        pytest.skip("aido._bundled_docs is not included in the public distribution")
     bundled = resources.files("aido._bundled_docs")
     lock = json.loads(bundled.joinpath("canonical-vendor-lock.json").read_text(encoding="utf-8"))
     checkout = _ai_harness_checkout()
