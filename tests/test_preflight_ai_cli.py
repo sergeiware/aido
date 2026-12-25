@@ -7,12 +7,28 @@ Verifies:
 - Error message includes 'ai setup' remediation hint
 """
 
+import importlib.util
+import sys
+import types
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
+import aido
 from aido.go_graph import PreflightError, check_ai_cli_config
+
+
+@pytest.fixture(autouse=True)
+def _stub_quota_platform_if_absent(monkeypatch):
+    if importlib.util.find_spec("aido.quota_platform") is not None:
+        return
+    stub = types.ModuleType("aido.quota_platform")
+    stub.get_quota_tiers = lambda force_refresh=False: ("NORMAL", "NORMAL")
+    stub.is_quota_stale = lambda: False
+    monkeypatch.setitem(sys.modules, "aido.quota_platform", stub)
+    monkeypatch.setattr(aido, "quota_platform", stub, raising=False)
+
 
 # ── check_ai_cli_config() ────────────────────────────────────────────────────
 

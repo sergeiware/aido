@@ -54,6 +54,8 @@ def _design_backward_targets() -> dict[Stage, frozenset[Stage]]:
 
 
 def test_given_the_design_stage_table_when_read_then_it_equals_the_backward_table():
+    if not DESIGN.is_file():
+        pytest.skip("internal design doc is not included in the public distribution")
     assert _design_backward_targets() == dict(BACKWARD_TARGETS)
 
 
@@ -76,6 +78,8 @@ OUT_OF_OPTIONAL = sorted((s, t) for s, t in LEGAL if s in OPTIONAL_STAGES)
 
 
 def test_given_the_design_flow_when_read_then_its_optional_stages_equal_the_router_set():
+    if not DESIGN.is_file():
+        pytest.skip("internal design doc is not included in the public distribution")
     marked = re.findall(r"S(\d)\[S\d [^\]]*optional\]", DESIGN.read_text(encoding="utf-8"))
 
     assert frozenset(STAGES[int(n)] for n in marked) == OPTIONAL_STAGES

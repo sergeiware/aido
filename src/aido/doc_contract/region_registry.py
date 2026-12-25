@@ -20,6 +20,7 @@ deferred to TASK-0.
 
 from __future__ import annotations
 
+import importlib.util
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -240,7 +241,10 @@ def _load_fable_prompt_100() -> RegionRegistry:
 
 
 def _load_goal_100() -> RegionRegistry:
-    from .registries.goal import _1_0_0 as goal_1_0_0
+    try:
+        from .registries.goal import _1_0_0 as goal_1_0_0
+    except ImportError as exc:
+        raise UnknownTemplateVersion("goal", "1.0.0") from exc
 
     return goal_1_0_0.REGISTRY
 
@@ -274,11 +278,20 @@ _REGISTRY_TABLE: dict[tuple[str, str], "callable[[], RegionRegistry]"] = {  # no
     ("docket", "1.0.0"): _load_docket_100,
     # TASK-0: fable-prompt doc kind (canonical STUB in ai-harness/docs/prompts/orchestrator/).
     ("fable-prompt", "1.0.0"): _load_fable_prompt_100,
-    # TASK-0: whole-document goal artifact (canonical STUB in ai-harness/docs/prompts/goal/).
-    ("goal", "1.0.0"): _load_goal_100,
     # TASK-0 T-2.1: loop-contract doc kind (Spec-Kit-isomorphic task contract).
     ("loop-contract", "1.0.0"): _load_loop_contract_100,
 }
+
+
+def _module_available(name: str) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except ModuleNotFoundError:
+        return False
+
+
+if _module_available("aido.doc_contract.registries.goal._1_0_0"):
+    _REGISTRY_TABLE[("goal", "1.0.0")] = _load_goal_100
 
 
 def known_versions(kind: str) -> list[str]:

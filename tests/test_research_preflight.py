@@ -2,11 +2,26 @@
 
 from __future__ import annotations
 
+import importlib.util
+import sys
+import types
 from unittest.mock import patch
 
 import pytest
 
+import aido
 from aido.graphs_research import research_preflight
+
+
+@pytest.fixture(autouse=True)
+def _stub_quota_platform_if_absent(monkeypatch):
+    if importlib.util.find_spec("aido.quota_platform") is not None:
+        return
+    stub = types.ModuleType("aido.quota_platform")
+    stub.get_quota_tiers = lambda force_refresh=False: ("NORMAL", "NORMAL")
+    stub.is_quota_stale = lambda: False
+    monkeypatch.setitem(sys.modules, "aido.quota_platform", stub)
+    monkeypatch.setattr(aido, "quota_platform", stub, raising=False)
 
 
 def _base_state(**kwargs) -> dict:

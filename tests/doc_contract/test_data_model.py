@@ -95,6 +95,15 @@ def test_region_registry_lookup_pattern():
     assert reg.lookup("notexisting") is None
 
 
+def _has_goal_registry() -> bool:
+    import importlib.util
+
+    try:
+        return importlib.util.find_spec("aido.doc_contract.registries.goal._1_0_0") is not None
+    except ModuleNotFoundError:
+        return False
+
+
 @pytest.mark.parametrize(
     "kind",
     [
@@ -122,6 +131,8 @@ def test_region_registry_lookup_pattern():
     ],
 )
 def test_load_registry_all_kinds_v100(kind):
+    if kind == "goal" and not _has_goal_registry():
+        pytest.skip("goal registry is not included in the public distribution")
     registry = load_registry(kind, "1.0.0")
     assert registry.doc_kind == kind
     assert len(registry.regions) > 0 or len(registry.patterns) > 0
@@ -148,7 +159,7 @@ def test_known_versions_unknown_kind_empty():
 
 def test_known_kinds_includes_all_fifteen():
     kinds = known_kinds()
-    assert set(kinds) == {
+    expected = {
         "research",
         "plan",
         "design",
@@ -171,7 +182,10 @@ def test_known_kinds_includes_all_fifteen():
         # TASK-0 T-2.1:
         "loop-contract",
     }
-    assert len(kinds) == 15
+    if not _has_goal_registry():
+        expected.discard("goal")
+    assert set(kinds) == expected
+    assert len(kinds) == len(expected)
 
 
 @pytest.mark.parametrize("version", ["1.0.0", "2.0.0"])
@@ -213,6 +227,9 @@ def test_fable_prompt_kind_registered():
 
 def test_goal_kind_registered():
     """TASK-0: the markerless canonical STUB is one replaceable body region."""
+    if not _has_goal_registry():
+        assert "goal" not in known_kinds()
+        pytest.skip("goal registry is not included in the public distribution")
     assert "goal" in known_kinds()
     assert known_versions("goal") == ["1.0.0"]
     registry = load_registry("goal", "1.0.0")

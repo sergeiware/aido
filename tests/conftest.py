@@ -503,6 +503,10 @@ def ai_harness_anchor(_aido51_sandbox_project_root, monkeypatch):
     manifest.parent.mkdir(parents=True)
     manifest.write_text("# shared-canonical-manifest.txt\n", encoding="utf-8")
     research_stub = Path(__file__).parent.parent / "src/aido/_bundled_docs/research/STUB.md.jinja"
+    if not research_stub.is_file():
+        research_stub = (
+            Path(__file__).parent.parent / "src/aido/_public_docs/research/STUB.md.jinja"
+        )
     (anchor / "docs" / "research").mkdir(parents=True)
     (anchor / "docs" / "research" / "STUB.md.jinja").write_text(
         research_stub.read_text(encoding="utf-8"), encoding="utf-8"

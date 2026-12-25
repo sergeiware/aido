@@ -11,6 +11,7 @@ Notable user-visible changes are recorded here, following [Keep a Changelog](htt
 - Offline document stub generation, document-contract validation, and backend configuration inspection.
 - Configurable CLI and API backend adapters.
 - Source installation instructions, contribution guidance, private security reporting guidance, and a community code of conduct.
+- Wheel builds include the research presets, citation validator, and pre-built editor static assets; video extras remain optional.
 
 ### Fixed
 
@@ -19,7 +20,6 @@ Notable user-visible changes are recorded here, following [Keep a Changelog](htt
 
 ### Known limitations
 
-- Wheel builds include the research presets, citation validator, and pre-built editor static assets; video extras remain optional.
 - Substrate provisioning and live analyzer storage still require an optional external integration.
 - Metered backend authorization and the full development environment still depend on machine-specific setup.
 - Complete standalone model workflows and production database setup have not been verified.

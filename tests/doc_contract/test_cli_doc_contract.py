@@ -184,6 +184,16 @@ class TestCmdStubCreate:
         )
 
     def test_creates_markerless_goal_stub_that_validates(self, tmp_path, stub_args):
+        import importlib.util
+
+        try:
+            has_goal = (
+                importlib.util.find_spec("aido.doc_contract.registries.goal._1_0_0") is not None
+            )
+        except ModuleNotFoundError:
+            has_goal = False
+        if not has_goal:
+            pytest.skip("goal doc kind is not included in the public distribution")
         out = tmp_path / "goal.md"
         assert cmd_stub_create(stub_args(kind="goal", path=str(out))) == 0
         assert parse_regions(out.read_text(encoding="utf-8")) == []

@@ -8,6 +8,7 @@ import sys
 import tomllib
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -78,6 +79,8 @@ def test_given_one_good_and_one_stale_lock_when_hooked_then_only_the_stale_one_i
 def test_given_the_precommit_config_when_read_then_the_hook_runs_on_every_staged_uv_lock() -> None:
     config = yaml.safe_load((REPO_ROOT / ".pre-commit-config.yaml").read_text(encoding="utf-8"))
     hooks = {hook["id"]: hook for repo in config["repos"] for hook in repo["hooks"]}
+    if "uv-lock-revision" not in hooks:
+        pytest.skip("public .pre-commit-config.yaml carries only the public visibility gate")
 
     hook = hooks["uv-lock-revision"]
 

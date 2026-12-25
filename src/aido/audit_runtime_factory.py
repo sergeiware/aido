@@ -262,7 +262,13 @@ def reconstruct_runtime_from_manifest(
         ) from exc
     contract.task.knobs["oracle_pins"] = dict(manifest.original_oracle_hashes)
     if transport is None:
-        from aido.cx_audit_transport import CxAuditTransport
+        try:
+            from aido.cx_audit_transport import CxAuditTransport
+        except ImportError as exc:
+            raise AuditRuntimeFactoryError(
+                "No default audit transport is installed; pass an explicit transport "
+                "or configure a supported audit transport."
+            ) from exc
 
         transport = CxAuditTransport(
             worktree=root,

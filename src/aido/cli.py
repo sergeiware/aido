@@ -69,15 +69,19 @@ log = structlog.get_logger("aido.cli")
 
 def _cmd_canonical_vendor(args: argparse.Namespace) -> int:
     """Run an explicit source-tree canonical vendoring command."""
-    from aido.canonical_vendor import (
-        FRESHNESS_EXIT_DRIFT,
-        FRESHNESS_EXIT_ERROR,
-        FRESHNESS_EXIT_FRESH,
-        CanonicalVendorError,
-        check_locked,
-        freshness,
-        update,
-    )
+    try:
+        from aido.canonical_vendor import (
+            FRESHNESS_EXIT_DRIFT,
+            FRESHNESS_EXIT_ERROR,
+            FRESHNESS_EXIT_FRESH,
+            CanonicalVendorError,
+            check_locked,
+            freshness,
+            update,
+        )
+    except ImportError:
+        log.error("canonical_vendor_unavailable")
+        return 1
 
     try:
         if args.canonical_vendor_command == "update":
@@ -4853,26 +4857,31 @@ def main() -> None:
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    p_vendor = subparsers.add_parser(
-        "canonical-vendor", help="Update or verify exact bundled canonical resources"
-    )
-    vendor_sub = p_vendor.add_subparsers(dest="canonical_vendor_command", required=True)
-    p_vendor_update = vendor_sub.add_parser(
-        "update", help="Vendor the configured Git ref into source"
-    )
-    p_vendor_update.set_defaults(func=_cmd_canonical_vendor)
-    p_vendor_check = vendor_sub.add_parser(
-        "check", help="Verify vendored resources at the locked OID"
-    )
-    p_vendor_check.add_argument(
-        "--locked", action="store_true", required=True, help="Verify the authoritative lock"
-    )
-    p_vendor_check.set_defaults(func=_cmd_canonical_vendor)
-    p_vendor_freshness = vendor_sub.add_parser(
-        "freshness", help="Compare a moving permitted ref to the lock without writing"
-    )
-    p_vendor_freshness.add_argument("--ref", default=None, help="Permitted fully qualified Git ref")
-    p_vendor_freshness.set_defaults(func=_cmd_canonical_vendor)
+    import importlib.util
+
+    if importlib.util.find_spec("aido.canonical_vendor") is not None:
+        p_vendor = subparsers.add_parser(
+            "canonical-vendor", help="Update or verify exact bundled canonical resources"
+        )
+        vendor_sub = p_vendor.add_subparsers(dest="canonical_vendor_command", required=True)
+        p_vendor_update = vendor_sub.add_parser(
+            "update", help="Vendor the configured Git ref into source"
+        )
+        p_vendor_update.set_defaults(func=_cmd_canonical_vendor)
+        p_vendor_check = vendor_sub.add_parser(
+            "check", help="Verify vendored resources at the locked OID"
+        )
+        p_vendor_check.add_argument(
+            "--locked", action="store_true", required=True, help="Verify the authoritative lock"
+        )
+        p_vendor_check.set_defaults(func=_cmd_canonical_vendor)
+        p_vendor_freshness = vendor_sub.add_parser(
+            "freshness", help="Compare a moving permitted ref to the lock without writing"
+        )
+        p_vendor_freshness.add_argument(
+            "--ref", default=None, help="Permitted fully qualified Git ref"
+        )
+        p_vendor_freshness.set_defaults(func=_cmd_canonical_vendor)
 
     # research (simple graph — Claude-only with Gemini web search)
     p_research = subparsers.add_parser("research", help="Research a topic (auto-depth or manual)")

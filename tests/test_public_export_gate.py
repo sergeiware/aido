@@ -82,3 +82,96 @@ def test_valid_public_tree_passes_cleanly(tmp_path: Path):
     code.write_text('VALUE = "ok"\n', encoding="utf-8")
 
     assert check_public_tree_mode(tree, denylist_path=denylist_path) == 0
+
+
+def _unguarded_missing_aido_imports(src_root: Path) -> list[tuple[str, int, str]]:
+    import ast
+
+    mods: set[str] = set()
+    for py_file in src_root.rglob("*.py"):
+        rel = py_file.relative_to(src_root).with_suffix("")
+        parts = list(rel.parts)
+        if parts[-1] == "__init__":
+            parts.pop()
+        mods.add(".".join(parts))
+
+    def _catches_import_error(try_node: ast.Try) -> bool:
+        for handler in try_node.handlers:
+            if handler.type is None:
+                return True
+            types_to_check = (
+                handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
+            )
+            for item in types_to_check:
+                if isinstance(item, ast.Name) and item.id in {
+                    "ImportError",
+                    "ModuleNotFoundError",
+                    "Exception",
+                }:
+                    return True
+        return False
+
+    unguarded: list[tuple[str, int, str]] = []
+
+    def _visit(
+        node: ast.AST,
+        in_import_guard: bool,
+        rel_str: str,
+        pkg_parts: list[str],
+    ) -> None:
+        if isinstance(node, ast.Try):
+            guarded = in_import_guard or _catches_import_error(node)
+            for child in node.body:
+                _visit(child, guarded, rel_str, pkg_parts)
+            for handler in node.handlers:
+                for child in handler.body:
+                    _visit(child, in_import_guard, rel_str, pkg_parts)
+            for child in node.orelse:
+                _visit(child, in_import_guard, rel_str, pkg_parts)
+            for child in node.finalbody:
+                _visit(child, in_import_guard, rel_str, pkg_parts)
+            return
+        if not in_import_guard:
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.startswith("aido.") and alias.name not in mods:
+                        unguarded.append((rel_str, node.lineno, alias.name))
+            elif isinstance(node, ast.ImportFrom):
+                base_parts = (
+                    pkg_parts[: len(pkg_parts) - node.level + 1] if node.level else []
+                ) + ([node.module] if node.module else [])
+                base = ".".join(base_parts)
+                if base.startswith("aido") and base not in mods:
+                    unguarded.append((rel_str, node.lineno, base))
+                elif base == "aido":
+                    for alias in node.names:
+                        target = f"aido.{alias.name}"
+                        if target not in mods:
+                            unguarded.append((rel_str, node.lineno, target))
+        for child in ast.iter_child_nodes(node):
+            _visit(child, in_import_guard, rel_str, pkg_parts)
+
+    for py_file in sorted(src_root.rglob("*.py")):
+        rel_str = py_file.relative_to(src_root.parent).as_posix()
+        pkg_parts = list(py_file.relative_to(src_root).with_suffix("").parts[:-1])
+        tree = ast.parse(py_file.read_text(encoding="utf-8"))
+        _visit(tree, False, rel_str, pkg_parts)
+    return unguarded
+
+
+def test_shipped_src_tree_has_no_unguarded_imports_of_missing_aido_modules() -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+    assert _unguarded_missing_aido_imports(repo_root / "src") == []
+
+
+def test_unguarded_import_scanner_detects_missing_module(tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    pkg = src / "aido"
+    pkg.mkdir(parents=True)
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "bad.py").write_text("from aido.missing_mod import thing\n", encoding="utf-8")
+    (pkg / "good.py").write_text(
+        "try:\n    from aido.missing_mod import thing\nexcept ImportError:\n    thing = None\n",
+        encoding="utf-8",
+    )
+    assert _unguarded_missing_aido_imports(src) == [("src/aido/bad.py", 1, "aido.missing_mod")]

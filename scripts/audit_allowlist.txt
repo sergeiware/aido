@@ -4,3 +4,6 @@
 # Re-review periodically; remove an entry once a patched version is installed.
 #
 # Managed by scripts/audit_deps.py.
+GHSA-8w9h-qcf8-jg86  # orjson==3.13.0 (via langgraph/langsmith); no upstream fix above 3.13.0 as of 2026-12-25; re-check 2027-01-15
+GHSA-gxwc-9pfr-x84p  # orjson==3.13.0 (via langgraph/langsmith); no upstream fix above 3.13.0 as of 2026-12-25; re-check 2027-01-15
+GHSA-x24x-6cph-g679  # orjson==3.13.0 (via langgraph/langsmith); no upstream fix above 3.13.0 as of 2026-12-25; re-check 2027-01-15
